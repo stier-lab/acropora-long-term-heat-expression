@@ -3,17 +3,21 @@
 
 Run from the repo root:  python3 docs/rnaseq/build_candidate_genes_page.py
 The CSV is the source of truth for the full gene list; the summary sections,
-prediction sketches and timeline are written here. Rebuild after editing either.
+prediction sketches, timeline and the shortlist, comparisons and mapping workflow
+(taken from combined_candidate_gene_guide.md) are written here. Rebuild after
+editing any of them. The build stops if the CSV entry or overlap counts no longer
+match the page text.
 No dependencies beyond Python 3.
 """
 import csv
 import html
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CSV = ROOT / "docs" / "rnaseq" / "candidate_genes_reference.csv"
 OUT = ROOT / "docs" / "team_summary" / "LTH_candidate_genes.html"
-UPDATED = "19 November 2026"
+UPDATED = "1 December 2026"
 
 e = html.escape
 
@@ -26,7 +30,7 @@ SETS = [
     ("Skeleton building",
      "Galaxin 2, Saarp2, mucin, Usomp, carbonic anhydrase 2, collagens, calicoblast markers",
      "Little change yet. These genes rose in mid-to-late regrowth in <i>A. muricata</i>.",
-     "The key test. If heat blocks regrowth, wounding raises these genes less at 31 °C than at 28 °C."),
+     "The key comparison: does the wound effect on these genes differ between 31 and 28 °C? Directions differed among these genes in earlier studies, so do not expect every one to rise."),
     ("Heat stress and energy",
      "Ribosomal and mitochondrial genes, antioxidant genes, heat shock proteins",
      "Differ between temperatures in wounded and unwounded fragments alike.",
@@ -50,6 +54,9 @@ STUDIES = [
     ("Han et al. 2025", "https://doi.org/10.1038/s42003-025-08089-6",
      "<i>A. muricata</i>, tips cut, to 39 days; single cells at day 21",
      "Skeleton-building genes rise in mid-to-late regrowth, which peaks at days 15–27."),
+    ("Molinari et al. 2025", "https://doi.org/10.1111/mec.17753",
+     "review of cnidarian stress-expression studies",
+     "14 genes respond consistently to heat; seven of them across genera."),
 ]
 
 CAUTIONS = [
@@ -59,6 +66,125 @@ CAUTIONS = [
     "The skeleton-building genes come from one single-cell study at day 21 in a slower-regenerating species.",
     "Fluorescent protein results in the wounding studies are protein, not RNA, so they do not predict our data.",
 ]
+
+
+REVIEW_URL = "https://doi.org/10.1111/mec.17753"
+REVIEW_GROUP = "Heat review candidate (Molinari 2025"
+OVERLAP_ORDER = ("exact named marker", "family or pathway", "none established")
+# CSV category -> wording used on the page and in combined_candidate_gene_guide.md
+OVERLAP_LABEL = {"exact named marker": "same named marker",
+                 "family or pathway": "family or process",
+                 "none established": "no established overlap"}
+EXPECTED_ENTRIES, EXPECTED_REVIEW = 59, 14
+EXPECTED_OVERLAP = {"exact named marker": 1, "family or pathway": 10, "none established": 3}
+
+# Where the heat review meets the wound list, in plain words. The per-gene detail is in the CSV.
+REVIEW_OVERLAP = [
+    "<b>Same named marker (1).</b> NF-κB. Heat raised it in four experiments in the review, and injury raised it at day 4 in <i>A. aspera</i> (van de Water 2015a). A shared name does not establish that the genes in different species are equivalent.",
+    "<b>Family or process (10).</b> AP-1 is the complex that c-Fos and c-Jun form, but the review does not say which subunit. The review's C-type lectin went down with heat; after injury, CTL-2 went up and millectin went down. FGFR1a is not established as the FGFRb that Xu saw at wounds. MMP and zinc metalloprotease do similar work to Xu's ADAMTS genes but are not shown to be the same genes. CuZn-SOD, HSP40 and the mitochondrial labels (cytochrome c oxidase, cytochrome b, NADH) overlap with wound responses only as general stress or energy processes.",
+    "<b>No established overlap (3).</b> SLC26, chorion peroxidase and tyrosil-tRNA. SLC26 could bear on calcification, but that is a hypothesis.",
+]
+
+# Prioritized shortlist from combined_candidate_gene_guide.md:
+# (candidate names to map, heat evidence, healing or regeneration evidence, what to ask in LTH)
+SHORTLIST = [
+    ("NF-κB",
+     "Up in the heat review's consistent-response panel.",
+     "Up after injury in the checked reef time course.",
+     "Same named marker in the review and wound list. Do heat and injury act in the same direction, and does their combination change the wound effect?"),
+    ("c-Fos, c-Jun; AP-1",
+     "AP-1 appears in the heat review; it does not identify a subunit.",
+     "c-Fos responds after injury; c-Jun has prior heat-by-injury evidence.",
+     "AP-1 is a protein complex, not one gene. Map Fos and Jun separately. Prioritize c-Jun for the Day 1 interaction, without assuming the earlier result repeats."),
+    ("TRAF6, TIR-1, ERK2, MEKK1, p38",
+     "The factorial heat-and-injury study gives direct context.",
+     "Immune and wound signaling, with timing and direction that differ by gene.",
+     "TRAF6 is a useful interaction candidate. Treat the other signaling genes separately rather than averaging them as though all should increase."),
+    ("CTL-2, millectin, C3, Bf, Tx60, apextrin",
+     "Lectins and complement respond to heat; the review's C-type lectin decreases.",
+     "Wound responses differ among members; CTL-2 and millectin do not move together.",
+     "A shared immune and symbiosis process. Establish which lectin the heat marker represents before calling it the same gene."),
+    ("CuZn-SOD; catalase, peroxidasin, Cyba, AOS-LOX",
+     "CuZn-SOD increases in review studies with sustained +3 °C exposures.",
+     "Several oxidative-response genes respond to wounding; catalase has prior interaction evidence.",
+     "Process overlap; SOD and catalase are not interchangeable. Bonesso's text is inconsistent about the direction of catalase's interaction, so do not impose a directional prediction."),
+    ("ADAMTS, MMP, zinc metalloproteases",
+     "MMP and Zn-MP increase in the review panel.",
+     "Xu supports ADAMTS during early wound repair.",
+     "These enzymes remodel the material around cells. Resolve gene families before testing overlap; the broad Zn-MP label may duplicate a more specific annotation."),
+    ("FGF ligands, FGFRb, Sprouty; FGFR1/1a",
+     "The review's FGFR response comes from brief, extreme heat.",
+     "FGF signaling is prominent early after injury, with receptor-specific responses.",
+     "Family overlap only. FGFR1a is not established as Xu's FGFRb. Our first RNA sample may miss the earliest response."),
+    ("Wnt ligands, Wntless, beta-catenin, APC",
+     "No overlap established with the 14-entry heat shortlist.",
+     "Early wound-patterning candidates in Xu.",
+     "Keep as regeneration candidates even without heat-marker status. Test whether heat changes their wound response; do not substitute an unverified Wnt3 label."),
+    ("Galaxin 2, SAARP2, mucin, USOMP genes; carbonic anhydrase 2; collagens",
+     "Heat effects on these exact genes are still an LTH question.",
+     "Wound and skeleton-building evidence in Xu and Han, with timing and direction that differ among genes.",
+     "Main candidates for linking later regeneration to expression. Compare the wound effect at each temperature, especially at Day 10. Do not predict that every skeletal gene increases."),
+    ("SLC26; SLC4 candidates",
+     "SLC26 decreases in the review panel.",
+     "No checked wound evidence for SLC26; SLC4 naming also needs checking.",
+     "An exploratory transport and calcification link. SLC26 and SLC4 are different families, not two names for one candidate."),
+    ("HSP70, HSP90, HSP40/DnaJ; protein-turnover and mitochondrial genes",
+     "Broad stress candidates; HSP40 is in the review.",
+     "Support varies by gene and study; chronic heat did not consistently induce the classic heat shock genes in Bonesso.",
+     "Context for general stress and energy demand. No HSP increase does not mean no heat stress."),
+]
+
+# What the analyses could distinguish: (explanation, pattern, what it would and would not mean)
+EXPLAIN = [
+    ("Shared stress response",
+     "Heat and injury change some of the same mapped genes in the same direction.",
+     "Supports shared responses. It does not show that heat changes healing or that these genes improve tolerance."),
+    ("Heat changes the wound response",
+     "The wounded-minus-unwounded difference changes with temperature.",
+     "Supports an interaction. For a gene that injury normally raises, a smaller rise under heat fits suppression; reversed or larger responses are also possible."),
+    ("General drop in growth or calcification",
+     "Skeleton-related expression is lower under heat in both wound states, with a similar wound effect.",
+     "Fits a general heat effect rather than a wound-specific change. Expression alone cannot show why calcification fell."),
+    ("Different timing or cell make-up",
+     "Responses shift among Days 1, 3 and 10, or track changes in cell-type marker genes.",
+     "Could produce bulk expression changes without any cell changing its regulation. Three destructive sampling days cannot fully separate delay, cell loss and altered regulation."),
+]
+
+# From annotation to results; follows "Fit with the expression pipeline" in the guide.
+WORKFLOW = [
+    "Build a mapping table: literature name, source, reference gene ID, annotation or sequence evidence, match confidence, and any one-to-many matches. Keep ambiguous and unmapped entries visible. Several transcripts of one gene count as one candidate.",
+    "Join the mapped IDs to the full gene-level results for Days 1, 3 and 10 and to the co-expression modules (groups of genes whose expression rises and falls together). Keep genes of unknown function in the genome-wide analysis.",
+    "For each gene, keep the four comparisons above with their uncertainty, adjusted P values, expression level, module and mapping confidence. A likelihood-ratio test alone gives no direction; use the matching signed contrasts.",
+    "Separate same-direction overlap (both up or both down) from opposite-direction overlap. Define the common set of tested genes for each overlap test, and account for the several days, direction categories and gene sets tested. Candidate lists do not replace genome-wide testing.",
+    "Ask which modules hold more mapped candidates than expected, using genes eligible for module assignment as the comparison set. Report mapping coverage; duplicate literature names are not extra evidence.",
+    "Check cluster consistency and settle how tanks enter the model before treating interaction tests as definitive. Temperature was assigned to whole tanks; a genetic-cluster term does not by itself account for tank replication.",
+]
+
+# What Days 1, 3 and 10 can and cannot show
+DAYS = [
+    "Days count from wounding, after three days at the treatment temperature. There is no pre-heat RNA baseline and no Day 15 RNA.",
+    "Day 1 can address early repair but may miss earlier peaks (6 h in <i>A. millepora</i>). Day 3 adds a view of the developing tip. Day 10 is closest to the later difference in rebuilding.",
+    "The RNA fragments were sampled destructively and are not the fragments followed to Day 15. Later growth and regeneration can be compared with expression only at the group level.",
+    "Symbiont density can be matched to the same sampled fragment. Because heat itself may cause symbiont loss, adjusting for it belongs in a clearly labeled sensitivity analysis, not automatically in the main model.",
+    "A gene significant at one temperature but not the other is not, by itself, evidence of an interaction. A significant Day 10 result and a nonsignificant Day 1 result do not show a change between days without a direct comparison.",
+]
+
+
+def review_rows(rows):
+    """Table of the Molinari 2025 Table 1 genes, read from the CSV."""
+    out = []
+    for r in rows:
+        if not r["candidate_group"].startswith(REVIEW_GROUP):
+            continue
+        d = re.match(r"Heat direction in review: ([^.]+)\.", r["key_evidence"])
+        o = re.match(r"Wound overlap: ([^.(]+?)[.(]", r["caveat"])
+        if not (d and o and o.group(1).strip() in OVERLAP_ORDER):
+            raise ValueError(f"Review row lacks direction or overlap prefix: {r['gene_or_family']}")
+        cross = "cross-genus" in r["candidate_group"]
+        out.append((r["gene_or_family"], "yes" if cross else "no",
+                    d.group(1), o.group(1).strip(),
+                    re.sub(r"(\d) C\b", "\\1 °C", r["lth_use"])))
+    return out
 
 
 def interaction_svg(kind):
@@ -151,13 +277,34 @@ def main():
     studies = "\n".join(
         f'<li><a href="{u}">{n}</a> <span class="dz">{d}.</span> {f}</li>' for n, u, d, f in STUDIES)
     cautions = "\n".join(f"<li>{c}</li>" for c in CAUTIONS)
+    rev = review_rows(rows)
+    counts = {k: sum(1 for r in rev if r[3] == k) for k in OVERLAP_ORDER}
+    if len(rows) != EXPECTED_ENTRIES or len(rev) != EXPECTED_REVIEW or counts != EXPECTED_OVERLAP:
+        raise ValueError(f"CSV no longer matches the page text: {len(rows)} entries, "
+                         f"{len(rev)} review rows, overlap {counts}. Update the text and EXPECTED_* together.")
+    review = "\n".join(
+        f'<tr><th scope="row">{e(g)}</th><td>{c}</td><td>{e(d)}</td><td>{e(OVERLAP_LABEL[o])}</td><td>{e(u)}</td></tr>'
+        for g, c, d, o, u in rev)
+    overlap = "\n".join(f"<li>{x}</li>" for x in REVIEW_OVERLAP)
+    shortlist = "\n".join(
+        f'<tr><th scope="row">{e(n)}</th><td>{e(h)}</td><td>{e(w)}</td><td>{e(a)}</td></tr>'
+        for n, h, w, a in SHORTLIST)
+    explain = "\n".join(
+        f'<tr><th scope="row">{x}</th><td>{p}</td><td>{m}</td></tr>' for x, p, m in EXPLAIN)
+    workflow = "\n".join(f"<li>{x}</li>" for x in WORKFLOW)
+    days = "\n".join(f"<li>{x}</li>" for x in DAYS)
     nchk = sum(1 for r in rows if r.get("source_check", "") and not r["source_check"].startswith("Not"))
     page = TEMPLATE.format(updated=UPDATED, sets=sets, studies=studies, cautions=cautions,
+                           review=review, overlap=overlap, review_url=REVIEW_URL,
+                           shortlist=shortlist, explain=explain, workflow=workflow, days=days,
+                           n_same=counts["exact named marker"], n_family=counts["family or pathway"],
+                           n_none=counts["none established"], n_review=len(rev),
                            genes=gene_rows(rows), n=len(rows), nchk=nchk,
                            block=interaction_svg("block"), stress=interaction_svg("stress"),
                            timeline=timeline_svg())
     OUT.write_text(page, encoding="utf-8")
-    print(f"Wrote {OUT.relative_to(ROOT)} ({len(rows)} gene families)")
+    print(f"Wrote {OUT.relative_to(ROOT)} ({len(rows)} entries, {len(rev)} from the heat review; "
+          f"overlap {counts['exact named marker']}/{counts['family or pathway']}/{counts['none established']})")
 
 
 TEMPLATE = """<!doctype html>
@@ -180,7 +327,16 @@ TEMPLATE = """<!doctype html>
   .col {{ max-width:42rem; margin:0 auto; padding:0 1.1rem; }}
   .wide {{ max-width:60rem; margin:0 auto; padding:0 1.1rem; }}
   header {{ padding-top:2.6rem; }}
-  nav {{ font-family:var(--sans); font-size:0.9rem; display:flex; gap:1.2rem; margin-bottom:2rem; }}
+  nav {{ font-family:var(--sans); font-size:0.9rem; display:flex; flex-wrap:wrap; gap:0.4rem 1.2rem; margin-bottom:2rem; }}
+  nav.toc {{ margin:1.6rem 0 0; padding-top:0.9rem; border-top:1px solid var(--rule); font-size:0.86rem; }}
+  nav.toc h2 {{ font-size:0.86rem; color:var(--sub); font-weight:600; margin:0; width:100%; }}
+  nav.toc ul {{ list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:0.35rem 1.1rem; }}
+  .files {{ font-family:var(--sans); font-size:0.9rem; margin:0.4rem 0 0; }}
+  section[id], details[id] {{ scroll-margin-top:1rem; }}
+  .eq {{ font-family:var(--sans); font-size:0.98rem; background:var(--tint); border-left:3px solid var(--ink); padding:0.8rem 1rem; margin:0 0 1rem; overflow-x:auto; }}
+  ol.steps {{ padding-left:1.3rem; margin:0.6rem 0 0; }}
+  ol.steps li {{ margin-bottom:0.55rem; }}
+  .tscroll:focus-visible {{ outline:2px solid var(--amb-ink); outline-offset:3px; }}
   h1 {{ font-family:var(--sans); font-weight:700; font-size:2.25rem; line-height:1.12; letter-spacing:-0.018em; margin:0 0 0.9rem; }}
   h2 {{ font-family:var(--sans); font-size:1.2rem; font-weight:600; margin:0 0 0.4rem; }}
   section {{ margin-top:3.2rem; }}
@@ -252,66 +408,179 @@ TEMPLATE = """<!doctype html>
     .pair {{ grid-template-columns:1fr; }}
     .test {{ padding:1.3rem 1rem; }}
     tbody th {{ width:auto; }}
+    .tscroll {{ overflow-x:auto; -webkit-overflow-scrolling:touch; }}
+    .tscroll table {{ min-width:34rem; }}
+    .tscroll table.widetab {{ min-width:46rem; }}
   }}
 </style>
 </head>
 <body>
 <header class="col">
-  <nav><a href="../index.html">Project home</a><a href="LTH_results_summary.html">Results summary</a></nav>
+  <nav aria-label="Site"><a href="../index.html">Project home</a><a href="LTH_results_summary.html">Results summary</a></nav>
   <h1>What earlier work predicts for our expression data</h1>
-  <p class="lead">Heat did not slow healing, but it stopped most wounded fragments from forming radial corallites. Earlier <i>Acropora</i> studies suggest the expression data can tell us why: look at skeleton-building genes 10 days after wounding.</p>
-  <p class="meta">RNA-seq from our long-term heating (LTH) experiment, sampled at days 1, 3 and 10. Updated {updated}.</p>
+  <p class="lead">Wounded fragments healed at both temperatures, but radial corallites formed on 12 of 12 wounded fragments at 28 °C and only 4 of 12 at 31 °C. Earlier <i>Acropora</i> studies point to one useful comparison: whether wounding changes skeleton-building genes differently at the two temperatures, especially 10 days after wounding. A result would point to a mechanism worth testing; expression alone cannot show why regrowth stalled.</p>
+  <p class="meta">RNA-seq from our long-term heating (LTH) experiment, sampled at days 1, 3 and 10. The genes here are literature candidates, not genes shown to respond in LTH. This list was assembled after preliminary expression results were seen, so it is not a preregistered test. Updated {updated}.</p>
+  <p class="files"><a href="../rnaseq/candidate_genes_reference.csv" download>Download the full candidate table (CSV, {n} entries)</a> · <a href="../rnaseq/combined_candidate_gene_guide.md">Combined candidate guide (Markdown)</a></p>
+  <nav class="toc" aria-labelledby="toc-h">
+    <h2 id="toc-h">On this page</h2>
+    <ul>
+      <li><a href="#day10">Day 10 sketches</a></li>
+      <li><a href="#contrasts">Four comparisons</a></li>
+      <li><a href="#timeline">Timeline</a></li>
+      <li><a href="#days">Days 1, 3 and 10</a></li>
+      <li><a href="#shortlist">Shortlist</a></li>
+      <li><a href="#review">Heat-review genes</a></li>
+      <li><a href="#overlap">Overlap with wound genes</a></li>
+      <li><a href="#explanations">What could be told apart</a></li>
+      <li><a href="#workflow">Mapping to results</a></li>
+      <li><a href="#cautions">Cautions</a></li>
+      <li><a href="#sources">Sources</a></li>
+      <li><a href="#full">Full list</a></li>
+    </ul>
+  </nav>
 </header>
 
 <div class="wide">
-  <section class="test" aria-labelledby="test-h">
+  <section class="test" id="day10" aria-labelledby="test-h">
     <h2 id="test-h">Two ways the day 10 data could look</h2>
     <p class="intro" style="margin:0">Sketches of expected patterns, not data.</p>
     <div class="pair">
       <figure>
-        <h3>Heat blocks regrowth</h3>
+        <h3>Heat changes the wound response</h3>
         {block}
-        <figcaption>Wounding switches on skeleton building at 28 °C but barely at 31 °C. This would explain the missing radial corallites.</figcaption>
+        <figcaption>Wounding raises skeleton-building genes at 28 °C but barely at 31 °C. This would fit heat altering the wound response, and would be worth testing as a cause of the missing radial corallites. It would not prove that cause.</figcaption>
       </figure>
       <figure>
-        <h3>Heat is general stress</h3>
+        <h3>Heat lowers expression overall</h3>
         {stress}
-        <figcaption>Wounding raises these genes by the same amount at both temperatures, and heat lowers everything. Regrowth would stall from general stress or low energy rather than a specific block on skeleton building.</figcaption>
+        <figcaption>Wounding raises these genes by the same amount at both temperatures, and heat lowers everything. This would fit a general heat effect, such as stress or low energy, rather than a wound-specific change. Expression alone cannot show which slowed regrowth.</figcaption>
       </figure>
     </div>
     <p class="why">Heat also cut growth in unwounded fragments (10.2% vs 16.0%), so the test is whether the lines diverge, not whether 31 °C sits lower.</p>
   </section>
 </div>
 
+<div class="col">
+  <section id="contrasts" aria-labelledby="con-h">
+    <h2 id="con-h">Four comparisons for each day</h2>
+    <p>For each sampling day, estimate four signed comparisons on the model's log2 expression scale:</p>
+    <ul class="cau">
+      <li><b>Wound effect at 28 °C:</b> wounded minus unwounded at 28 °C.</li>
+      <li><b>Wound effect at 31 °C:</b> wounded minus unwounded at 31 °C.</li>
+      <li><b>Heat effect in unwounded fragments:</b> 31 minus 28 °C among unwounded fragments.</li>
+      <li><b>Heat-by-wound interaction:</b> wound effect at 31 °C minus wound effect at 28 °C.</li>
+    </ul>
+    <p class="eq">Interaction = (wounded<sub>31</sub> − unwounded<sub>31</sub>) − (wounded<sub>28</sub> − unwounded<sub>28</sub>)</p>
+    <p><b>Hypothetical example, not a result:</b> if injury doubles a gene's expression at 28 °C but has no effect at 31 °C, the wound effects are +1 and 0 log2 units, and the interaction is 0 − (+1) = −1. A negative interaction does not always mean suppression; what it means depends on the two wound effects. Report effect sizes and uncertainty alongside multiple-testing-adjusted results.</p>
+  </section>
+</div>
+
 <div class="wide">
-  <section class="tl" aria-labelledby="tl-h">
+  <section class="tl" id="timeline" aria-labelledby="tl-h">
     <h2 id="tl-h">Our samples against earlier timelines</h2>
     <p class="intro">Our day 10 sample falls before radial corallites form and inside the second wave of wound genes seen in <i>A. aspera</i>. Han's skeleton genes peaked later, in a slower species.</p>
     <div class="scroll" tabindex="0" aria-label="Timeline, scrolls sideways on small screens">{timeline}</div>
   </section>
 </div>
 
+<div class="col">
+  <section id="days" aria-labelledby="days-h">
+    <h2 id="days-h">What Days 1, 3 and 10 can and cannot show</h2>
+    <ul class="cau">
+{days}
+    </ul>
+  </section>
+</div>
+
 <div class="wide">
-  <section aria-labelledby="sets-h">
+  <section id="sets" aria-labelledby="sets-h">
     <h2 id="sets-h">What each gene set should do</h2>
+    <div class="tscroll" role="region" aria-labelledby="sets-h" tabindex="0">
     <table>
       <thead><tr><th scope="col">Gene set</th><th scope="col">Day 1</th><th scope="col">Day 10</th></tr></thead>
       <tbody>
 {sets}
       </tbody>
     </table>
+    </div>
+  </section>
+</div>
+
+<div class="wide">
+  <section id="shortlist" aria-labelledby="short-h">
+    <h2 id="short-h">Combined shortlist: heat, healing and regeneration</h2>
+    <p class="intro">A working shortlist from the <a href="../rnaseq/combined_candidate_gene_guide.md">combined candidate guide</a>, in rough priority order. “Same named marker” means studies use the same name; it does not establish that the genes in different species are equivalent. “Process overlap” means related biological work, sometimes done by different genes. Up and down refer to the cited experiments, not a universal prediction. No gene IDs, expression effects or module assignments have been inferred from these names.</p>
+    <div class="tscroll" role="region" aria-labelledby="short-h" tabindex="0">
+    <table class="widetab">
+      <thead><tr><th scope="col">Candidate names to map</th><th scope="col">Heat evidence</th><th scope="col">Healing or regeneration evidence</th><th scope="col">What to ask in LTH</th></tr></thead>
+      <tbody>
+{shortlist}
+      </tbody>
+    </table>
+    </div>
+    <p class="meta">Sources: the <a href="{review_url}">heat review</a> and the checked wound studies of <a href="https://doi.org/10.1111/mec.13257">van de Water (reef time course)</a>, <a href="https://doi.org/10.1007/s10750-015-2243-z">van de Water (heat and injury)</a>, <a href="https://doi.org/10.3389/fevo.2022.979278">Xu</a>, <a href="https://doi.org/10.7717/peerj.3719">Bonesso</a> and <a href="https://doi.org/10.1038/s42003-025-08089-6">Han</a>. The primary studies behind the heat review have not all been rechecked. Chorion peroxidase, “NADH” and “tyrosil-tRNA” stay in the full list for source checking; the last two do not identify a gene. Broad process entries (cell adhesion, cytoskeleton, calcium handling, protein turnover and others) need source checks before being narrowed to specific genes. Protein fluorescence and enzyme activity are not transcript measurements.</p>
+  </section>
+</div>
+
+<div class="wide">
+  <section id="review" aria-labelledby="rev-h">
+    <h2 id="rev-h">Genes from a 2025 review of heat stress</h2>
+    <p class="intro"><a href="{review_url}">Molinari, McDougall and Pitt (2025)</a> reviewed published expression studies of heat-stressed cnidarians. Their search ended in 2022. Of 56 genes, 14 responded the same way in at least two coral heat experiments (their Table 1). Seven held across at least two genera, and the authors proposed them as a biomarker panel. Most of the seven rest on two experiments, and FGFR1 only on one-hour exposures at +9 °C. The review counts up and down responses; that count is not a pooled effect size. This is a summary of other studies, not evidence about our corals, and the authors note these genes may mark general stress rather than heat alone.</p>
+    <div class="tscroll" role="region" aria-labelledby="rev-h" tabindex="0">
+    <table class="widetab">
+      <thead><tr><th scope="col">Gene (review label)</th><th scope="col">Across genera</th><th scope="col">Heat direction</th><th scope="col">Overlap with wound genes</th><th scope="col">Use here</th></tr></thead>
+      <tbody>
+{review}
+      </tbody>
+    </table>
+    </div>
+    <p class="meta">Directions for the other seven were read from cell colour in the review's Table 1. Six of them (all but AP-1) come from a single study, Rosic et al. (2014) on <i>A. aspera</i> after 1 and 3 days at +6 °C, so they are one study, not two. Zn-MP has three experimental rows in Table 1 although the review's text describes two. Our days 1, 3 and 10 count from wounding; heating began 3 days earlier. Several labels (NADH, tyrosil-tRNA, cytochrome c oxidase) do not name a single gene and need annotation before use.</p>
   </section>
 </div>
 
 <div class="col">
-  <section aria-labelledby="cau-h">
+  <section id="overlap" aria-labelledby="ovl-h">
+    <h2 id="ovl-h">Where the heat genes meet the wound genes</h2>
+    <p>Of the <b>{n_review} entries</b> in the review's shortlist, {n_same} is a same named marker, {n_family} overlap by family or process, and {n_none} have no established overlap. This sorts that one shortlist against the wound evidence we have checked. It is not an overlap count across the literature, not a statistical enrichment result, and not a count of the {n} entries in the full table, which are not {n} distinct genes. Six of the review entries come from one study at two sampling times, so they are not independent confirmations. Details: <a href="../rnaseq/heat_wound_candidate_overlap.md">heat-review overlap audit</a>.</p>
+    <ul class="cau">
+{overlap}
+    </ul>
+    <p>A gene that responds to both heat and wounding does not show how regeneration works. The test is the one above: on each sampling day, does the wound effect (wounded minus unwounded) differ between 31 and 28 °C? Comparing heated and ambient wounded fragments alone mixes the two. If the wound effect does change, heat acting on calcification in general, rather than on the regeneration program, is a competing explanation. There is no RNA from day 15, when radial corallites were scored.</p>
+  </section>
+</div>
+
+<div class="wide">
+  <section id="explanations" aria-labelledby="exp-h">
+    <h2 id="exp-h">What the analyses could tell apart</h2>
+    <div class="tscroll" role="region" aria-labelledby="exp-h" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Explanation</th><th scope="col">Pattern to look for</th><th scope="col">What it would and would not mean</th></tr></thead>
+      <tbody>
+{explain}
+      </tbody>
+    </table>
+    </div>
+  </section>
+</div>
+
+<div class="col">
+  <section id="workflow" aria-labelledby="wf-h">
+    <h2 id="wf-h">From the genome annotation to gene and module results</h2>
+    <p>The methods snapshot for the expression pipeline names the Conn et al. <i>A. pulchra</i> assembly <b>GCA_044231415.1</b>, its reference annotations and transcript-to-gene aggregation. Start with those existing gene IDs. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11985253/">genome paper</a> is a resource for mapping candidates, not evidence that any candidate responds in this experiment. This page lists no mapped gene IDs.</p>
+    <ol class="steps">
+{workflow}
+    </ol>
+    <p>A useful later figure would show the two wound effects side by side for each well-mapped candidate, next to the interaction estimate and its uncertainty, split by day. No such plot should be drawn with placeholder values while gene-level results are not in this repository.</p>
+  </section>
+
+  <section id="cautions" aria-labelledby="cau-h">
     <h2 id="cau-h">Before reading too much into a result</h2>
     <ul class="cau">
 {cautions}
     </ul>
   </section>
 
-  <section aria-labelledby="src-h">
+  <section id="sources" aria-labelledby="src-h">
     <h2 id="src-h">Sources</h2>
     <ul class="plain">
 {studies}
@@ -320,16 +589,19 @@ TEMPLATE = """<!doctype html>
 </div>
 
 <div class="wide">
-  <details>
-    <summary>Full candidate list<span>{n} gene families</span></summary>
+  <details id="full">
+    <summary>Full candidate list<span>{n} entries</span></summary>
+    <p class="meta" style="margin-top:1rem">Entries are genes, gene families and processes, so this is not {n} distinct genes; several entries cover the same genes. <a href="../rnaseq/candidate_genes_reference.csv" download>Download as CSV</a>.</p>
     <label for="q" class="meta" style="display:block;margin-top:1rem">Filter by gene, study or keyword</label>
     <input id="q" type="search" placeholder="galaxin, Han, heat, D10">
-    <table id="genes">
+    <div class="tscroll" role="region" aria-label="Full candidate list" tabindex="0">
+    <table id="genes" class="widetab">
       <thead><tr><th scope="col" style="width:16%">Gene or family</th><th scope="col" style="width:30%">Evidence</th><th scope="col" style="width:20%">Use here</th><th scope="col" style="width:18%">Caveat</th><th scope="col">Sources</th></tr></thead>
       <tbody>
 {genes}
       </tbody>
     </table>
+    </div>
   </details>
 </div>
 
@@ -341,6 +613,8 @@ TEMPLATE = """<!doctype html>
       var v = q.value.trim().toLowerCase();
       rows.forEach(function(r) {{ r.style.display = !v || r.getAttribute('data-text').indexOf(v) > -1 ? '' : 'none'; }});
     }});
+    function openFull() {{ if (location.hash === '#full') document.getElementById('full').open = true; }}
+    window.addEventListener('hashchange', openFull); openFull();
   }})();
 </script>
 </body>

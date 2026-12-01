@@ -16,6 +16,9 @@ Updated 2026-12-01. Use this page to tell current results from historical files 
 | Morphology scores | `data/raw/physio_morphology/data.csv`, `data/raw/microscope_physio/data.csv` | October 16 corrected exports. |
 | Model checks | `docs/diagnostics/MODEL_DIAGNOSTICS_2026-11-11.md` | Model structure decisions and diagnostics for every reported model. |
 | Figure catalog | `figures/FIGURE_INDEX.md` | |
+| Candidate genes | `docs/rnaseq/candidate_genes_reference.csv`, `docs/team_summary/LTH_candidate_genes.html` | Literature hypotheses, not results. Rebuilt 2026-12-01 with the 14 Molinari et al. 2025 heat-review genes and their wound overlap (`docs/rnaseq/heat_wound_candidate_overlap.md`). |
+
+The December 1 candidate handoff now includes `docs/rnaseq/combined_candidate_gene_guide.md`: a prioritized companion to the 59-entry reference table, separating same-marker overlap, shared processes and heat-by-wound predictions. It adds no expression results. The candidate page (`docs/team_summary/LTH_candidate_genes.html`, same URL) was rebuilt locally on 2026-12-01 to integrate the guide: shortlist, scoped heat-review overlap (14 review entries: 1 same named marker, 10 family or process, 3 no established overlap), signed wound effects and the interaction formula with a hypothetical example, the GCA_044231415.1 mapping workflow, Day 1/3/10 limits, section links, phone-width table scrolling, and links to the CSV and guide. Sketch captions and the opening now say a pattern would fit or point to a mechanism, not explain it.
 
 ## Historical: keep for provenance, don't cite
 

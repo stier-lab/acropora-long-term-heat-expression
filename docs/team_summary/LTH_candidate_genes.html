@@ -18,7 +18,16 @@
   .col { max-width:42rem; margin:0 auto; padding:0 1.1rem; }
   .wide { max-width:60rem; margin:0 auto; padding:0 1.1rem; }
   header { padding-top:2.6rem; }
-  nav { font-family:var(--sans); font-size:0.9rem; display:flex; gap:1.2rem; margin-bottom:2rem; }
+  nav { font-family:var(--sans); font-size:0.9rem; display:flex; flex-wrap:wrap; gap:0.4rem 1.2rem; margin-bottom:2rem; }
+  nav.toc { margin:1.6rem 0 0; padding-top:0.9rem; border-top:1px solid var(--rule); font-size:0.86rem; }
+  nav.toc h2 { font-size:0.86rem; color:var(--sub); font-weight:600; margin:0; width:100%; }
+  nav.toc ul { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:0.35rem 1.1rem; }
+  .files { font-family:var(--sans); font-size:0.9rem; margin:0.4rem 0 0; }
+  section[id], details[id] { scroll-margin-top:1rem; }
+  .eq { font-family:var(--sans); font-size:0.98rem; background:var(--tint); border-left:3px solid var(--ink); padding:0.8rem 1rem; margin:0 0 1rem; overflow-x:auto; }
+  ol.steps { padding-left:1.3rem; margin:0.6rem 0 0; }
+  ol.steps li { margin-bottom:0.55rem; }
+  .tscroll:focus-visible { outline:2px solid var(--amb-ink); outline-offset:3px; }
   h1 { font-family:var(--sans); font-weight:700; font-size:2.25rem; line-height:1.12; letter-spacing:-0.018em; margin:0 0 0.9rem; }
   h2 { font-family:var(--sans); font-size:1.2rem; font-weight:600; margin:0 0 0.4rem; }
   section { margin-top:3.2rem; }
@@ -90,24 +99,45 @@
     .pair { grid-template-columns:1fr; }
     .test { padding:1.3rem 1rem; }
     tbody th { width:auto; }
+    .tscroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .tscroll table { min-width:34rem; }
+    .tscroll table.widetab { min-width:46rem; }
   }
 </style>
 </head>
 <body>
 <header class="col">
-  <nav><a href="../index.html">Project home</a><a href="LTH_results_summary.html">Results summary</a></nav>
+  <nav aria-label="Site"><a href="../index.html">Project home</a><a href="LTH_results_summary.html">Results summary</a></nav>
   <h1>What earlier work predicts for our expression data</h1>
-  <p class="lead">Heat did not slow healing, but it stopped most wounded fragments from forming radial corallites. Earlier <i>Acropora</i> studies suggest the expression data can tell us why: look at skeleton-building genes 10 days after wounding.</p>
-  <p class="meta">RNA-seq from our long-term heating (LTH) experiment, sampled at days 1, 3 and 10. Updated 19 November 2026.</p>
+  <p class="lead">Wounded fragments healed at both temperatures, but radial corallites formed on 12 of 12 wounded fragments at 28 °C and only 4 of 12 at 31 °C. Earlier <i>Acropora</i> studies point to one useful comparison: whether wounding changes skeleton-building genes differently at the two temperatures, especially 10 days after wounding. A result would point to a mechanism worth testing; expression alone cannot show why regrowth stalled.</p>
+  <p class="meta">RNA-seq from our long-term heating (LTH) experiment, sampled at days 1, 3 and 10. The genes here are literature candidates, not genes shown to respond in LTH. This list was assembled after preliminary expression results were seen, so it is not a preregistered test. Updated 1 December 2026.</p>
+  <p class="files"><a href="../rnaseq/candidate_genes_reference.csv" download>Download the full candidate table (CSV, 59 entries)</a> · <a href="../rnaseq/combined_candidate_gene_guide.md">Combined candidate guide (Markdown)</a></p>
+  <nav class="toc" aria-labelledby="toc-h">
+    <h2 id="toc-h">On this page</h2>
+    <ul>
+      <li><a href="#day10">Day 10 sketches</a></li>
+      <li><a href="#contrasts">Four comparisons</a></li>
+      <li><a href="#timeline">Timeline</a></li>
+      <li><a href="#days">Days 1, 3 and 10</a></li>
+      <li><a href="#shortlist">Shortlist</a></li>
+      <li><a href="#review">Heat-review genes</a></li>
+      <li><a href="#overlap">Overlap with wound genes</a></li>
+      <li><a href="#explanations">What could be told apart</a></li>
+      <li><a href="#workflow">Mapping to results</a></li>
+      <li><a href="#cautions">Cautions</a></li>
+      <li><a href="#sources">Sources</a></li>
+      <li><a href="#full">Full list</a></li>
+    </ul>
+  </nav>
 </header>
 
 <div class="wide">
-  <section class="test" aria-labelledby="test-h">
+  <section class="test" id="day10" aria-labelledby="test-h">
     <h2 id="test-h">Two ways the day 10 data could look</h2>
     <p class="intro" style="margin:0">Sketches of expected patterns, not data.</p>
     <div class="pair">
       <figure>
-        <h3>Heat blocks regrowth</h3>
+        <h3>Heat changes the wound response</h3>
         <svg viewBox="0 0 300 210" role="img" aria-labelledby="t-block">
   <title id="t-block">Wounding raises skeleton genes at 28 °C but barely at 31 °C</title>
   <line x1="40" y1="20" x2="40" y2="175" class="ax"/>
@@ -122,10 +152,10 @@
   <text x="238" y="49" class="lab28">28 °C</text>
   <text x="238" y="150" class="lab31">31 °C</text>
 </svg>
-        <figcaption>Wounding switches on skeleton building at 28 °C but barely at 31 °C. This would explain the missing radial corallites.</figcaption>
+        <figcaption>Wounding raises skeleton-building genes at 28 °C but barely at 31 °C. This would fit heat altering the wound response, and would be worth testing as a cause of the missing radial corallites. It would not prove that cause.</figcaption>
       </figure>
       <figure>
-        <h3>Heat is general stress</h3>
+        <h3>Heat lowers expression overall</h3>
         <svg viewBox="0 0 300 210" role="img" aria-labelledby="t-stress">
   <title id="t-stress">Wounding raises skeleton genes by the same amount at both temperatures; 31 °C is lower overall</title>
   <line x1="40" y1="20" x2="40" y2="175" class="ax"/>
@@ -140,37 +170,166 @@
   <text x="238" y="49" class="lab28">28 °C</text>
   <text x="238" y="74" class="lab31">31 °C</text>
 </svg>
-        <figcaption>Wounding raises these genes by the same amount at both temperatures, and heat lowers everything. Regrowth would stall from general stress or low energy rather than a specific block on skeleton building.</figcaption>
+        <figcaption>Wounding raises these genes by the same amount at both temperatures, and heat lowers everything. This would fit a general heat effect, such as stress or low energy, rather than a wound-specific change. Expression alone cannot show which slowed regrowth.</figcaption>
       </figure>
     </div>
     <p class="why">Heat also cut growth in unwounded fragments (10.2% vs 16.0%), so the test is whether the lines diverge, not whether 31 °C sits lower.</p>
   </section>
 </div>
 
+<div class="col">
+  <section id="contrasts" aria-labelledby="con-h">
+    <h2 id="con-h">Four comparisons for each day</h2>
+    <p>For each sampling day, estimate four signed comparisons on the model's log2 expression scale:</p>
+    <ul class="cau">
+      <li><b>Wound effect at 28 °C:</b> wounded minus unwounded at 28 °C.</li>
+      <li><b>Wound effect at 31 °C:</b> wounded minus unwounded at 31 °C.</li>
+      <li><b>Heat effect in unwounded fragments:</b> 31 minus 28 °C among unwounded fragments.</li>
+      <li><b>Heat-by-wound interaction:</b> wound effect at 31 °C minus wound effect at 28 °C.</li>
+    </ul>
+    <p class="eq">Interaction = (wounded<sub>31</sub> − unwounded<sub>31</sub>) − (wounded<sub>28</sub> − unwounded<sub>28</sub>)</p>
+    <p><b>Hypothetical example, not a result:</b> if injury doubles a gene's expression at 28 °C but has no effect at 31 °C, the wound effects are +1 and 0 log2 units, and the interaction is 0 − (+1) = −1. A negative interaction does not always mean suppression; what it means depends on the two wound effects. Report effect sizes and uncertainty alongside multiple-testing-adjusted results.</p>
+  </section>
+</div>
+
 <div class="wide">
-  <section class="tl" aria-labelledby="tl-h">
+  <section class="tl" id="timeline" aria-labelledby="tl-h">
     <h2 id="tl-h">Our samples against earlier timelines</h2>
     <p class="intro">Our day 10 sample falls before radial corallites form and inside the second wave of wound genes seen in <i>A. aspera</i>. Han's skeleton genes peaked later, in a slower species.</p>
     <div class="scroll" tabindex="0" aria-label="Timeline, scrolls sideways on small screens"><svg viewBox="0 0 900 340" role="img" aria-label="Timeline from day 0 to 15 comparing our coral milestones and RNA sampling days with when earlier studies saw gene responses"><text x="0" y="38" class="rl">Our corals</text><line x1="170" y1="34" x2="860" y2="34" class="guide"/><circle cx="216.0" cy="34" r="6" class="both"/><text x="216.0" y="20" class="ev" text-anchor="middle">wound covered</text><rect x="446.0" y="29" width="92.0" height="10" rx="5" class="both"/><text x="492.0" y="20" class="ev" text-anchor="middle">axial corallite</text><rect x="722.0" y="29" width="138.0" height="10" rx="5" class="amb"/><text x="860.0" y="20" class="ev" text-anchor="end">radial corallites: 12 of 12 at 28 °C, 4 of 12 at 31 °C</text><text x="0" y="84" class="rl">Our RNA samples</text><line x1="170" y1="80" x2="860" y2="80" class="guide"/><line x1="216.0" y1="71" x2="216.0" y2="89" class="samp"/><text x="222.0" y="84" class="sl">D1</text><line x1="308.0" y1="71" x2="308.0" y2="89" class="samp"/><text x="314.0" y="84" class="sl">D3</text><line x1="630.0" y1="71" x2="630.0" y2="89" class="samp"/><text x="636.0" y="84" class="sl">D10</text><text x="0" y="130" class="rl">Xu 2023</text><text x="0" y="145" class="rs">A. millepora</text><line x1="170" y1="126" x2="860" y2="126" class="guide"/><circle cx="181.5" cy="126" r="6" class="prior"/><text x="193.5" y="130" class="ev">wound genes peak at 6 h</text><text x="0" y="176" class="rl">van de Water 2015a</text><text x="0" y="191" class="rs">A. aspera</text><line x1="170" y1="172" x2="860" y2="172" class="guide"/><rect x="202.2" y="167" width="59.80000000000001" height="10" rx="5" class="prior"/><rect x="335.6" y="167" width="36.80000000000001" height="10" rx="5" class="prior"/><rect x="611.6" y="167" width="36.799999999999955" height="10" rx="5" class="prior"/><text x="409.2" y="176" class="ev">immune genes in waves</text><text x="0" y="222" class="rl">Bonesso 2017</text><text x="0" y="237" class="rs">A. aspera</text><line x1="170" y1="218" x2="860" y2="218" class="guide"/><rect x="170.0" y="213" width="552.0" height="10" rx="5" class="priorlight"/><text x="730.0" y="222" class="ev">regrowth done at 26 °C</text><text x="0" y="268" class="rl">Han 2025</text><text x="0" y="283" class="rs">A. muricata</text><line x1="170" y1="264" x2="860" y2="264" class="guide"/><rect x="768.0" y="259" width="98.0" height="10" rx="5" class="prior"/><text x="760.0" y="268" class="ev" text-anchor="end">regrowth peaks at days 15–27, past this axis</text><line x1="170" y1="292" x2="860" y2="292" class="ax"/><line x1="170.0" y1="292" x2="170.0" y2="298" class="ax"/><text x="170.0" y="310" class="tick" text-anchor="middle">0</text><line x1="216.0" y1="292" x2="216.0" y2="298" class="ax"/><text x="216.0" y="310" class="tick" text-anchor="middle">1</text><line x1="308.0" y1="292" x2="308.0" y2="298" class="ax"/><text x="308.0" y="310" class="tick" text-anchor="middle">3</text><line x1="400.0" y1="292" x2="400.0" y2="298" class="ax"/><text x="400.0" y="310" class="tick" text-anchor="middle">5</text><line x1="538.0" y1="292" x2="538.0" y2="298" class="ax"/><text x="538.0" y="310" class="tick" text-anchor="middle">8</text><line x1="630.0" y1="292" x2="630.0" y2="298" class="ax"/><text x="630.0" y="310" class="tick" text-anchor="middle">10</text><line x1="722.0" y1="292" x2="722.0" y2="298" class="ax"/><text x="722.0" y="310" class="tick" text-anchor="middle">12</text><line x1="860.0" y1="292" x2="860.0" y2="298" class="ax"/><text x="860.0" y="310" class="tick" text-anchor="middle">15</text><text x="515.0" y="330" class="tick" text-anchor="middle">Days after wounding</text></svg></div>
   </section>
 </div>
 
+<div class="col">
+  <section id="days" aria-labelledby="days-h">
+    <h2 id="days-h">What Days 1, 3 and 10 can and cannot show</h2>
+    <ul class="cau">
+<li>Days count from wounding, after three days at the treatment temperature. There is no pre-heat RNA baseline and no Day 15 RNA.</li>
+<li>Day 1 can address early repair but may miss earlier peaks (6 h in <i>A. millepora</i>). Day 3 adds a view of the developing tip. Day 10 is closest to the later difference in rebuilding.</li>
+<li>The RNA fragments were sampled destructively and are not the fragments followed to Day 15. Later growth and regeneration can be compared with expression only at the group level.</li>
+<li>Symbiont density can be matched to the same sampled fragment. Because heat itself may cause symbiont loss, adjusting for it belongs in a clearly labeled sensitivity analysis, not automatically in the main model.</li>
+<li>A gene significant at one temperature but not the other is not, by itself, evidence of an interaction. A significant Day 10 result and a nonsignificant Day 1 result do not show a change between days without a direct comparison.</li>
+    </ul>
+  </section>
+</div>
+
 <div class="wide">
-  <section aria-labelledby="sets-h">
+  <section id="sets" aria-labelledby="sets-h">
     <h2 id="sets-h">What each gene set should do</h2>
+    <div class="tscroll" role="region" aria-labelledby="sets-h" tabindex="0">
     <table>
       <thead><tr><th scope="col">Gene set</th><th scope="col">Day 1</th><th scope="col">Day 10</th></tr></thead>
       <tbody>
 <tr><th scope="row">Early wound response<span class="grp">c-Fos, c-Jun, JNK and ERK kinases, Toll-like receptors, NF-κB, TRAF6, lectins, complement</span></th><td>Wounded differ from unwounded at both temperatures. Heat changed this little in <i>A. aspera</i>; c-Jun rose more under heat.</td><td class="d10">A second rise is possible: c-Fos, ERK2 and TRAF6 rose again at day 10 in <i>A. aspera</i>.</td></tr>
-<tr class="key"><th scope="row">Skeleton building<span class="grp">Galaxin 2, Saarp2, mucin, Usomp, carbonic anhydrase 2, collagens, calicoblast markers</span></th><td>Little change yet. These genes rose in mid-to-late regrowth in <i>A. muricata</i>.</td><td class="d10">The key test. If heat blocks regrowth, wounding raises these genes less at 31 °C than at 28 °C.</td></tr>
+<tr class="key"><th scope="row">Skeleton building<span class="grp">Galaxin 2, Saarp2, mucin, Usomp, carbonic anhydrase 2, collagens, calicoblast markers</span></th><td>Little change yet. These genes rose in mid-to-late regrowth in <i>A. muricata</i>.</td><td class="d10">The key comparison: does the wound effect on these genes differ between 31 and 28 °C? Directions differed among these genes in earlier studies, so do not expect every one to rise.</td></tr>
 <tr><th scope="row">Heat stress and energy<span class="grp">Ribosomal and mitochondrial genes, antioxidant genes, heat shock proteins</span></th><td>Differ between temperatures in wounded and unwounded fragments alike.</td><td class="d10">Same. Chronic 32 °C did not raise HSP70 or HSP90 in <i>A. aspera</i>, so expect a weak heat shock signal.</td></tr>
       </tbody>
     </table>
+    </div>
+  </section>
+</div>
+
+<div class="wide">
+  <section id="shortlist" aria-labelledby="short-h">
+    <h2 id="short-h">Combined shortlist: heat, healing and regeneration</h2>
+    <p class="intro">A working shortlist from the <a href="../rnaseq/combined_candidate_gene_guide.md">combined candidate guide</a>, in rough priority order. “Same named marker” means studies use the same name; it does not establish that the genes in different species are equivalent. “Process overlap” means related biological work, sometimes done by different genes. Up and down refer to the cited experiments, not a universal prediction. No gene IDs, expression effects or module assignments have been inferred from these names.</p>
+    <div class="tscroll" role="region" aria-labelledby="short-h" tabindex="0">
+    <table class="widetab">
+      <thead><tr><th scope="col">Candidate names to map</th><th scope="col">Heat evidence</th><th scope="col">Healing or regeneration evidence</th><th scope="col">What to ask in LTH</th></tr></thead>
+      <tbody>
+<tr><th scope="row">NF-κB</th><td>Up in the heat review&#x27;s consistent-response panel.</td><td>Up after injury in the checked reef time course.</td><td>Same named marker in the review and wound list. Do heat and injury act in the same direction, and does their combination change the wound effect?</td></tr>
+<tr><th scope="row">c-Fos, c-Jun; AP-1</th><td>AP-1 appears in the heat review; it does not identify a subunit.</td><td>c-Fos responds after injury; c-Jun has prior heat-by-injury evidence.</td><td>AP-1 is a protein complex, not one gene. Map Fos and Jun separately. Prioritize c-Jun for the Day 1 interaction, without assuming the earlier result repeats.</td></tr>
+<tr><th scope="row">TRAF6, TIR-1, ERK2, MEKK1, p38</th><td>The factorial heat-and-injury study gives direct context.</td><td>Immune and wound signaling, with timing and direction that differ by gene.</td><td>TRAF6 is a useful interaction candidate. Treat the other signaling genes separately rather than averaging them as though all should increase.</td></tr>
+<tr><th scope="row">CTL-2, millectin, C3, Bf, Tx60, apextrin</th><td>Lectins and complement respond to heat; the review&#x27;s C-type lectin decreases.</td><td>Wound responses differ among members; CTL-2 and millectin do not move together.</td><td>A shared immune and symbiosis process. Establish which lectin the heat marker represents before calling it the same gene.</td></tr>
+<tr><th scope="row">CuZn-SOD; catalase, peroxidasin, Cyba, AOS-LOX</th><td>CuZn-SOD increases in review studies with sustained +3 °C exposures.</td><td>Several oxidative-response genes respond to wounding; catalase has prior interaction evidence.</td><td>Process overlap; SOD and catalase are not interchangeable. Bonesso&#x27;s text is inconsistent about the direction of catalase&#x27;s interaction, so do not impose a directional prediction.</td></tr>
+<tr><th scope="row">ADAMTS, MMP, zinc metalloproteases</th><td>MMP and Zn-MP increase in the review panel.</td><td>Xu supports ADAMTS during early wound repair.</td><td>These enzymes remodel the material around cells. Resolve gene families before testing overlap; the broad Zn-MP label may duplicate a more specific annotation.</td></tr>
+<tr><th scope="row">FGF ligands, FGFRb, Sprouty; FGFR1/1a</th><td>The review&#x27;s FGFR response comes from brief, extreme heat.</td><td>FGF signaling is prominent early after injury, with receptor-specific responses.</td><td>Family overlap only. FGFR1a is not established as Xu&#x27;s FGFRb. Our first RNA sample may miss the earliest response.</td></tr>
+<tr><th scope="row">Wnt ligands, Wntless, beta-catenin, APC</th><td>No overlap established with the 14-entry heat shortlist.</td><td>Early wound-patterning candidates in Xu.</td><td>Keep as regeneration candidates even without heat-marker status. Test whether heat changes their wound response; do not substitute an unverified Wnt3 label.</td></tr>
+<tr><th scope="row">Galaxin 2, SAARP2, mucin, USOMP genes; carbonic anhydrase 2; collagens</th><td>Heat effects on these exact genes are still an LTH question.</td><td>Wound and skeleton-building evidence in Xu and Han, with timing and direction that differ among genes.</td><td>Main candidates for linking later regeneration to expression. Compare the wound effect at each temperature, especially at Day 10. Do not predict that every skeletal gene increases.</td></tr>
+<tr><th scope="row">SLC26; SLC4 candidates</th><td>SLC26 decreases in the review panel.</td><td>No checked wound evidence for SLC26; SLC4 naming also needs checking.</td><td>An exploratory transport and calcification link. SLC26 and SLC4 are different families, not two names for one candidate.</td></tr>
+<tr><th scope="row">HSP70, HSP90, HSP40/DnaJ; protein-turnover and mitochondrial genes</th><td>Broad stress candidates; HSP40 is in the review.</td><td>Support varies by gene and study; chronic heat did not consistently induce the classic heat shock genes in Bonesso.</td><td>Context for general stress and energy demand. No HSP increase does not mean no heat stress.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="meta">Sources: the <a href="https://doi.org/10.1111/mec.17753">heat review</a> and the checked wound studies of <a href="https://doi.org/10.1111/mec.13257">van de Water (reef time course)</a>, <a href="https://doi.org/10.1007/s10750-015-2243-z">van de Water (heat and injury)</a>, <a href="https://doi.org/10.3389/fevo.2022.979278">Xu</a>, <a href="https://doi.org/10.7717/peerj.3719">Bonesso</a> and <a href="https://doi.org/10.1038/s42003-025-08089-6">Han</a>. The primary studies behind the heat review have not all been rechecked. Chorion peroxidase, “NADH” and “tyrosil-tRNA” stay in the full list for source checking; the last two do not identify a gene. Broad process entries (cell adhesion, cytoskeleton, calcium handling, protein turnover and others) need source checks before being narrowed to specific genes. Protein fluorescence and enzyme activity are not transcript measurements.</p>
+  </section>
+</div>
+
+<div class="wide">
+  <section id="review" aria-labelledby="rev-h">
+    <h2 id="rev-h">Genes from a 2025 review of heat stress</h2>
+    <p class="intro"><a href="https://doi.org/10.1111/mec.17753">Molinari, McDougall and Pitt (2025)</a> reviewed published expression studies of heat-stressed cnidarians. Their search ended in 2022. Of 56 genes, 14 responded the same way in at least two coral heat experiments (their Table 1). Seven held across at least two genera, and the authors proposed them as a biomarker panel. Most of the seven rest on two experiments, and FGFR1 only on one-hour exposures at +9 °C. The review counts up and down responses; that count is not a pooled effect size. This is a summary of other studies, not evidence about our corals, and the authors note these genes may mark general stress rather than heat alone.</p>
+    <div class="tscroll" role="region" aria-labelledby="rev-h" tabindex="0">
+    <table class="widetab">
+      <thead><tr><th scope="col">Gene (review label)</th><th scope="col">Across genera</th><th scope="col">Heat direction</th><th scope="col">Overlap with wound genes</th><th scope="col">Use here</th></tr></thead>
+      <tbody>
+<tr><th scope="row">NF-kB</th><td>yes</td><td>up</td><td>same named marker</td><td>Same named gene as the wound list. Test whether the wound effect on NF-kB differs between 31 and 28 °C at each day.</td></tr>
+<tr><th scope="row">C-type lectin</th><td>yes</td><td>down</td><td>family or process</td><td>Family-level check alongside the lectin rows; do not treat as one locus.</td></tr>
+<tr><th scope="row">FGFR1 / FGFR1a</th><td>yes</td><td>up</td><td>family or process</td><td>Low weight for chronic +3 °C. Compare with the FGF receptor rows only after orthology mapping.</td></tr>
+<tr><th scope="row">CuZn-SOD</th><td>yes</td><td>up</td><td>family or process</td><td>Closest of the seven to our +3 °C contrast (12 to 28 d at +3 °C). Read as a general oxidative-stress marker.</td></tr>
+<tr><th scope="row">MMP (matrix metalloproteinase)</th><td>yes</td><td>up</td><td>family or process</td><td>Score with matrix-remodeling genes; keep separate from ADAMTS.</td></tr>
+<tr><th scope="row">Zn-MP (zinc metalloprotease)</th><td>yes</td><td>up</td><td>family or process</td><td>Score with matrix-remodeling genes; resolve which gene the label means first.</td></tr>
+<tr><th scope="row">SLC26</th><td>yes</td><td>down</td><td>no established overlap</td><td>Possible link to ion transport and calcification; a hypothesis, not a known wound gene.</td></tr>
+<tr><th scope="row">AP-1 (activator protein 1)</th><td>no</td><td>up</td><td>family or process</td><td>Read against the c-Fos and c-Jun rows; Table 1 does not say which subunit.</td></tr>
+<tr><th scope="row">Chorion peroxidase</th><td>no</td><td>up</td><td>no established overlap</td><td>Annotation check only.</td></tr>
+<tr><th scope="row">Cytochrome c oxidase</th><td>no</td><td>up</td><td>family or process</td><td>Read with the energy metabolism genes.</td></tr>
+<tr><th scope="row">Cytochrome b</th><td>no</td><td>up</td><td>family or process</td><td>Read with the energy metabolism genes.</td></tr>
+<tr><th scope="row">HSP40</th><td>no</td><td>up</td><td>family or process</td><td>Read with the chaperone genes as general stress.</td></tr>
+<tr><th scope="row">NADH</th><td>no</td><td>up</td><td>family or process</td><td>Annotation check only until the gene is identified.</td></tr>
+<tr><th scope="row">Tyrosil-tRNA (Table 1 spelling)</th><td>no</td><td>up</td><td>no established overlap</td><td>Annotation check only until the gene is identified.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="meta">Directions for the other seven were read from cell colour in the review's Table 1. Six of them (all but AP-1) come from a single study, Rosic et al. (2014) on <i>A. aspera</i> after 1 and 3 days at +6 °C, so they are one study, not two. Zn-MP has three experimental rows in Table 1 although the review's text describes two. Our days 1, 3 and 10 count from wounding; heating began 3 days earlier. Several labels (NADH, tyrosil-tRNA, cytochrome c oxidase) do not name a single gene and need annotation before use.</p>
   </section>
 </div>
 
 <div class="col">
-  <section aria-labelledby="cau-h">
+  <section id="overlap" aria-labelledby="ovl-h">
+    <h2 id="ovl-h">Where the heat genes meet the wound genes</h2>
+    <p>Of the <b>14 entries</b> in the review's shortlist, 1 is a same named marker, 10 overlap by family or process, and 3 have no established overlap. This sorts that one shortlist against the wound evidence we have checked. It is not an overlap count across the literature, not a statistical enrichment result, and not a count of the 59 entries in the full table, which are not 59 distinct genes. Six of the review entries come from one study at two sampling times, so they are not independent confirmations. Details: <a href="../rnaseq/heat_wound_candidate_overlap.md">heat-review overlap audit</a>.</p>
+    <ul class="cau">
+<li><b>Same named marker (1).</b> NF-κB. Heat raised it in four experiments in the review, and injury raised it at day 4 in <i>A. aspera</i> (van de Water 2015a). A shared name does not establish that the genes in different species are equivalent.</li>
+<li><b>Family or process (10).</b> AP-1 is the complex that c-Fos and c-Jun form, but the review does not say which subunit. The review's C-type lectin went down with heat; after injury, CTL-2 went up and millectin went down. FGFR1a is not established as the FGFRb that Xu saw at wounds. MMP and zinc metalloprotease do similar work to Xu's ADAMTS genes but are not shown to be the same genes. CuZn-SOD, HSP40 and the mitochondrial labels (cytochrome c oxidase, cytochrome b, NADH) overlap with wound responses only as general stress or energy processes.</li>
+<li><b>No established overlap (3).</b> SLC26, chorion peroxidase and tyrosil-tRNA. SLC26 could bear on calcification, but that is a hypothesis.</li>
+    </ul>
+    <p>A gene that responds to both heat and wounding does not show how regeneration works. The test is the one above: on each sampling day, does the wound effect (wounded minus unwounded) differ between 31 and 28 °C? Comparing heated and ambient wounded fragments alone mixes the two. If the wound effect does change, heat acting on calcification in general, rather than on the regeneration program, is a competing explanation. There is no RNA from day 15, when radial corallites were scored.</p>
+  </section>
+</div>
+
+<div class="wide">
+  <section id="explanations" aria-labelledby="exp-h">
+    <h2 id="exp-h">What the analyses could tell apart</h2>
+    <div class="tscroll" role="region" aria-labelledby="exp-h" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Explanation</th><th scope="col">Pattern to look for</th><th scope="col">What it would and would not mean</th></tr></thead>
+      <tbody>
+<tr><th scope="row">Shared stress response</th><td>Heat and injury change some of the same mapped genes in the same direction.</td><td>Supports shared responses. It does not show that heat changes healing or that these genes improve tolerance.</td></tr>
+<tr><th scope="row">Heat changes the wound response</th><td>The wounded-minus-unwounded difference changes with temperature.</td><td>Supports an interaction. For a gene that injury normally raises, a smaller rise under heat fits suppression; reversed or larger responses are also possible.</td></tr>
+<tr><th scope="row">General drop in growth or calcification</th><td>Skeleton-related expression is lower under heat in both wound states, with a similar wound effect.</td><td>Fits a general heat effect rather than a wound-specific change. Expression alone cannot show why calcification fell.</td></tr>
+<tr><th scope="row">Different timing or cell make-up</th><td>Responses shift among Days 1, 3 and 10, or track changes in cell-type marker genes.</td><td>Could produce bulk expression changes without any cell changing its regulation. Three destructive sampling days cannot fully separate delay, cell loss and altered regulation.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+</div>
+
+<div class="col">
+  <section id="workflow" aria-labelledby="wf-h">
+    <h2 id="wf-h">From the genome annotation to gene and module results</h2>
+    <p>The methods snapshot for the expression pipeline names the Conn et al. <i>A. pulchra</i> assembly <b>GCA_044231415.1</b>, its reference annotations and transcript-to-gene aggregation. Start with those existing gene IDs. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11985253/">genome paper</a> is a resource for mapping candidates, not evidence that any candidate responds in this experiment. This page lists no mapped gene IDs.</p>
+    <ol class="steps">
+<li>Build a mapping table: literature name, source, reference gene ID, annotation or sequence evidence, match confidence, and any one-to-many matches. Keep ambiguous and unmapped entries visible. Several transcripts of one gene count as one candidate.</li>
+<li>Join the mapped IDs to the full gene-level results for Days 1, 3 and 10 and to the co-expression modules (groups of genes whose expression rises and falls together). Keep genes of unknown function in the genome-wide analysis.</li>
+<li>For each gene, keep the four comparisons above with their uncertainty, adjusted P values, expression level, module and mapping confidence. A likelihood-ratio test alone gives no direction; use the matching signed contrasts.</li>
+<li>Separate same-direction overlap (both up or both down) from opposite-direction overlap. Define the common set of tested genes for each overlap test, and account for the several days, direction categories and gene sets tested. Candidate lists do not replace genome-wide testing.</li>
+<li>Ask which modules hold more mapped candidates than expected, using genes eligible for module assignment as the comparison set. Report mapping coverage; duplicate literature names are not extra evidence.</li>
+<li>Check cluster consistency and settle how tanks enter the model before treating interaction tests as definitive. Temperature was assigned to whole tanks; a genetic-cluster term does not by itself account for tank replication.</li>
+    </ol>
+    <p>A useful later figure would show the two wound effects side by side for each well-mapped candidate, next to the interaction estimate and its uncertainty, split by day. No such plot should be drawn with placeholder values while gene-level results are not in this repository.</p>
+  </section>
+
+  <section id="cautions" aria-labelledby="cau-h">
     <h2 id="cau-h">Before reading too much into a result</h2>
     <ul class="cau">
 <li>Heat also cut growth in unwounded fragments (10.2% vs 16.0%), so heated versus ambient wounded fragments alone cannot show that heat blocks regrowth.</li>
@@ -181,7 +340,7 @@
     </ul>
   </section>
 
-  <section aria-labelledby="src-h">
+  <section id="sources" aria-labelledby="src-h">
     <h2 id="src-h">Sources</h2>
     <ul class="plain">
 <li><a href="https://doi.org/10.3389/fevo.2022.979278">Xu et al. 2023</a> <span class="dz"><i>A. millepora</i>, aquaria, 6 h to 10 days.</span> Wnt, FGF, ADAMTS, galaxin and c-Fos peak 6 h after wounding.</li>
@@ -189,16 +348,19 @@
 <li><a href="https://doi.org/10.1007/s10750-015-2243-z">van de Water et al. 2015b</a> <span class="dz"><i>A. aspera</i>, heat then wounding, 24 h.</span> Heat changes the wound response little; c-Jun rises more under heat. Two aquaria per temperature.</li>
 <li><a href="https://doi.org/10.7717/peerj.3719">Bonesso et al. 2017</a> <span class="dz"><i>A. aspera</i>, tips removed, 26 vs 32 °C, 12 days.</span> Heat halves tip regrowth; HSP70 and HSP90 do not rise.</li>
 <li><a href="https://doi.org/10.1038/s42003-025-08089-6">Han et al. 2025</a> <span class="dz"><i>A. muricata</i>, tips cut, to 39 days; single cells at day 21.</span> Skeleton-building genes rise in mid-to-late regrowth, which peaks at days 15–27.</li>
+<li><a href="https://doi.org/10.1111/mec.17753">Molinari et al. 2025</a> <span class="dz">review of cnidarian stress-expression studies.</span> 14 genes respond consistently to heat; seven of them across genera.</li>
     </ul>
   </section>
 </div>
 
 <div class="wide">
-  <details>
-    <summary>Full candidate list<span>46 gene families</span></summary>
+  <details id="full">
+    <summary>Full candidate list<span>59 entries</span></summary>
+    <p class="meta" style="margin-top:1rem">Entries are genes, gene families and processes, so this is not 59 distinct genes; several entries cover the same genes. <a href="../rnaseq/candidate_genes_reference.csv" download>Download as CSV</a>.</p>
     <label for="q" class="meta" style="display:block;margin-top:1rem">Filter by gene, study or keyword</label>
     <input id="q" type="search" placeholder="galaxin, Han, heat, D10">
-    <table id="genes">
+    <div class="tscroll" role="region" aria-label="Full candidate list" tabindex="0">
+    <table id="genes" class="widetab">
       <thead><tr><th scope="col" style="width:16%">Gene or family</th><th scope="col" style="width:30%">Evidence</th><th scope="col" style="width:20%">Use here</th><th scope="col" style="width:18%">Caveat</th><th scope="col">Sources</th></tr></thead>
       <tbody>
 <tr data-text="immediate wound response c-fos/fos/ap-1 wound a acropora millepora; acropora aspera xu 2023 (a. millepora, aquaria): c-fos up only at stage 1, 6 h after injury, with the jnk cascade enriched. van de water 2015 mol ecol (a. aspera, in situ qpcr at 16 h to 10 d): not up at 16 h; up 2.3x at day 4 and 2.1x at day 10. van de water 2015 hydrobiologia (aquaria, 24 h): up with injury at both temperatures. positive control for the wound effect at d1 at both temperatures; may also appear in a second wave at d10. high timing differs by species and setting (6 h peak in a. millepora; day 4 and day 10 waves in a. aspera). the a. aspera responses varied a lot from day to day. xu 2023; van de water 2015 mol ecol; van de water 2015 hydrobiologia 10.3389/fevo.2022.979278; 10.1111/mec.13257; 10.1007/s10750-015-2243-z"><td><b>c-Fos/FOS/AP-1</b><span class="grp">Immediate wound response</span></td><td>Xu 2023 (A. millepora, aquaria): c-Fos up only at Stage 1, 6 h after injury, with the JNK cascade enriched. van de Water 2015 Mol Ecol (A. aspera, in situ qPCR at 16 h to 10 d): not up at 16 h; up 2.3x at day 4 and 2.1x at day 10. van de Water 2015 Hydrobiologia (aquaria, 24 h): up with injury at both temperatures.</td><td>Positive control for the wound effect at D1 at both temperatures; may also appear in a second wave at D10.</td><td>Timing differs by species and setting (6 h peak in A. millepora; day 4 and day 10 waves in A. aspera). The A. aspera responses varied a lot from day to day.</td><td class="src">Xu 2023; van de Water 2015 Mol Ecol; van de Water 2015 Hydrobiologia</td></tr>
@@ -244,11 +406,25 @@
 <tr data-text="classic heat transcriptional response nrf/atf4/nucleic-acid repair/rad23/protein turnover genes heat b/c acropora palmata; acropora millepora classic acropora heat transcriptomics include growth arrest, chaperone activity, nucleic-acid stabilization/repair, damaged-macromolecule removal, and oxidative-stress transcription factors. use as exploratory annotation categories for heat de and enrichment. medium older microarray studies have limited annotation and platform comparability. desalvo 2010; granados-cifuentes 2013; dixon 2020 10.3354/meps08372; 10.1186/1471-2164-14-228; 10.1111/mec.15535"><td><b>Nrf/ATF4/nucleic-acid repair/RAD23/protein turnover genes</b><span class="grp">Classic heat transcriptional response</span></td><td>Classic Acropora heat transcriptomics include growth arrest, chaperone activity, nucleic-acid stabilization/repair, damaged-macromolecule removal, and oxidative-stress transcription factors.</td><td>Use as exploratory annotation categories for heat DE and enrichment.</td><td>Older microarray studies have limited annotation and platform comparability.</td><td class="src">DeSalvo 2010; Granados-Cifuentes 2013; Dixon 2020</td></tr>
 <tr data-text="host-symbiont split host stress genes plus symbiont fraction/expression heat_symbiosis a/c acropora bleaching and recovery studies bleaching and transcriptomic-recovery studies emphasize host expression, symbiont density/type, and symbiont read mapping as linked but distinct layers. analyze host-only and symbiont-aware outputs separately when mapping allows. high do not let variable host:symbiont rna fraction masquerade as host gene expression without qc. thomas 2019; seneca 2009; desalvo 2010; stick 2026 10.1111/mec.15143; 10.1007/s10126-009-9247-5; 10.3354/meps08372; 10.1002/ece3.72938"><td><b>Host stress genes plus symbiont fraction/expression</b><span class="grp">Host-symbiont split</span></td><td>Bleaching and transcriptomic-recovery studies emphasize host expression, symbiont density/type, and symbiont read mapping as linked but distinct layers.</td><td>Analyze host-only and symbiont-aware outputs separately when mapping allows.</td><td>Do not let variable host:symbiont RNA fraction masquerade as host gene expression without QC.</td><td class="src">Thomas 2019; Seneca 2009; DeSalvo 2010; Stick 2026</td></tr>
 <tr data-text="heat-adaptive genomic windows hsp70/ssuh2/uromodulin/unc45/fibronectin plus inositol/glutamate terms heat_adaptation c multi-species acropora genomic association global acropora genomic vulnerability analysis found overlapping heat-adaptation windows enriched for heat-shock protein binding and unfolded-protein binding, including hsp70 and protein-folding candidates. use as orthology-aware follow-up after the a. pulchra annotation is fixed. low gea evidence is not expression evidence in lth and can include false positives. selmoni et al. 2025/2026 https://www.nature.com/articles/s41467-025-67616-5"><td><b>HSP70/SSUH2/uromodulin/UNC45/fibronectin plus inositol/glutamate terms</b><span class="grp">Heat-adaptive genomic windows</span></td><td>Global Acropora genomic vulnerability analysis found overlapping heat-adaptation windows enriched for heat-shock protein binding and unfolded-protein binding, including HSP70 and protein-folding candidates.</td><td>Use as orthology-aware follow-up after the A. pulchra annotation is fixed.</td><td>GEA evidence is not expression evidence in LTH and can include false positives.</td><td class="src">Selmoni et al. 2025/2026</td></tr>
-<tr data-text="cross-cnidarian biomarker panel cuzn-sod/c-type lectin/fgfr1/mmp/zn-mp/nf-kb/slc26 heat_biomarker_review c cnidarian review across stress experiments a 2025 synthesis found seven genes with consistent heat responses across at least two cnidarian genera and proposed a cbats-style panel. use as a compact sensitivity panel after genome-wide analysis. medium review-level panel; test in lth rather than assuming universality. molinari et al. 2025 10.1111/mec.17753"><td><b>CuZn-SOD/C-type lectin/FGFR1/MMP/Zn-MP/NF-kB/SLC26</b><span class="grp">Cross-cnidarian biomarker panel</span></td><td>A 2025 synthesis found seven genes with consistent heat responses across at least two cnidarian genera and proposed a cBATS-style panel.</td><td>Use as a compact sensitivity panel after genome-wide analysis.</td><td>Review-level panel; test in LTH rather than assuming universality.</td><td class="src">Molinari et al. 2025</td></tr>
+<tr data-text="heat review candidate (molinari 2025, cross-genus panel) nf-kb heat_biomarker_review c acropora millepora; acropora palmata; pocillopora acuta heat direction in review: up. section 4.2: up in four experiments (a. millepora, a. palmata, and two in p. acuta at 16 h +9 c and 4 d +2 c); the only one of the seven tested in more than two experiments. same named gene as the wound list. test whether the wound effect on nf-kb differs between 31 and 28 c at each day. medium wound overlap: exact named marker. injury raised nf-kb at day 4 in a. aspera (van de water 2015 mol ecol; see innate immune signaling row). responding to both does not show a regeneration mechanism. the review notes immune and oxidative genes also flag general stress. molinari 2025 (review) 10.1111/mec.17753"><td><b>NF-kB</b><span class="grp">Heat review candidate (Molinari 2025, cross-genus panel)</span></td><td>Heat direction in review: up. Section 4.2: up in four experiments (A. millepora, A. palmata, and two in P. acuta at 16 h +9 C and 4 d +2 C); the only one of the seven tested in more than two experiments.</td><td>Same named gene as the wound list. Test whether the wound effect on NF-kB differs between 31 and 28 C at each day.</td><td>Wound overlap: exact named marker. Injury raised NF-kB at day 4 in A. aspera (van de Water 2015 Mol Ecol; see Innate immune signaling row). Responding to both does not show a regeneration mechanism. The review notes immune and oxidative genes also flag general stress.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, cross-genus panel) c-type lectin heat_biomarker_review c acropora cervicornis; pocillopora damicornis heat direction in review: down. section 4.2: down in a. cervicornis after 1 h at +9 c and in p. damicornis after 15 d at +4 c. two experiments. family-level check alongside the lectin rows; do not treat as one locus. low wound overlap: family or pathway. the wound studies name ctl-2 (up) and millectin (down) in a. aspera, so lectins moved both ways after injury (see complement and lectin immunity row). the review&#x27;s label does not say which lectin. molinari 2025 (review) 10.1111/mec.17753"><td><b>C-type lectin</b><span class="grp">Heat review candidate (Molinari 2025, cross-genus panel)</span></td><td>Heat direction in review: down. Section 4.2: down in A. cervicornis after 1 h at +9 C and in P. damicornis after 15 d at +4 C. Two experiments.</td><td>Family-level check alongside the lectin rows; do not treat as one locus.</td><td>Wound overlap: family or pathway. The wound studies name CTL-2 (up) and millectin (down) in A. aspera, so lectins moved both ways after injury (see Complement and lectin immunity row). The review&#x27;s label does not say which lectin.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, cross-genus panel) fgfr1 / fgfr1a heat_biomarker_review c acropora cervicornis; pocillopora acuta heat direction in review: up. section 4.2: up in a. cervicornis and p. acuta after 1 h at +9 c only; not tested under milder heat in those genera. table 1 labels it fgfr1a; the text says fgfr1. low weight for chronic +3 c. compare with the fgf receptor rows only after orthology mapping. low wound overlap: family or pathway. xu 2023 found only fgfrb, of three receptors, following the 6 h wound pattern (see early wound growth signal row). fgfr1a and fgfrb are not known to be the same gene; map a. pulchra orthologs first. molinari 2025 (review) 10.1111/mec.17753"><td><b>FGFR1 / FGFR1a</b><span class="grp">Heat review candidate (Molinari 2025, cross-genus panel)</span></td><td>Heat direction in review: up. Section 4.2: up in A. cervicornis and P. acuta after 1 h at +9 C only; not tested under milder heat in those genera. Table 1 labels it FGFR1a; the text says FGFR1.</td><td>Low weight for chronic +3 C. Compare with the FGF receptor rows only after orthology mapping.</td><td>Wound overlap: family or pathway. Xu 2023 found only FGFRb, of three receptors, following the 6 h wound pattern (see Early wound growth signal row). FGFR1a and FGFRb are not known to be the same gene; map A. pulchra orthologs first.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, cross-genus panel) cuzn-sod heat_biomarker_review c acropora hyacinthus; montastraea cavernosa heat direction in review: up. section 4.2: up in a. hyacinthus after 28 d at +3 c and in m. cavernosa after 12 d at +3 c. two experiments. closest of the seven to our +3 c contrast (12 to 28 d at +3 c). read as a general oxidative-stress marker. medium wound overlap: family or pathway. the checked wound evidence names catalase, peroxidasin, cyba and aos-lox, not sod (see oxidative wound response row). do not merge sod isoforms (cuzn vs mn) or treat sod and catalase as interchangeable. molinari 2025 (review) 10.1111/mec.17753"><td><b>CuZn-SOD</b><span class="grp">Heat review candidate (Molinari 2025, cross-genus panel)</span></td><td>Heat direction in review: up. Section 4.2: up in A. hyacinthus after 28 d at +3 C and in M. cavernosa after 12 d at +3 C. Two experiments.</td><td>Closest of the seven to our +3 C contrast (12 to 28 d at +3 C). Read as a general oxidative-stress marker.</td><td>Wound overlap: family or pathway. The checked wound evidence names catalase, peroxidasin, Cyba and AOS-LOX, not SOD (see Oxidative wound response row). Do not merge SOD isoforms (CuZn vs Mn) or treat SOD and catalase as interchangeable.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, cross-genus panel) mmp (matrix metalloproteinase) heat_biomarker_review c montastraea faveolata; pocillopora acuta heat direction in review: up. section 4.2: up in m. faveolata after 10 d at +3 c and in p. acuta after 16 h at +9 c. two experiments. score with matrix-remodeling genes; keep separate from adamts. low wound overlap: family or pathway. xu 2023 supports adamts metalloproteases at wounds, not generic mmps (see ecm remodeling enzymes row). related job, different genes. molinari 2025 (review) 10.1111/mec.17753"><td><b>MMP (matrix metalloproteinase)</b><span class="grp">Heat review candidate (Molinari 2025, cross-genus panel)</span></td><td>Heat direction in review: up. Section 4.2: up in M. faveolata after 10 d at +3 C and in P. acuta after 16 h at +9 C. Two experiments.</td><td>Score with matrix-remodeling genes; keep separate from ADAMTS.</td><td>Wound overlap: family or pathway. Xu 2023 supports ADAMTS metalloproteases at wounds, not generic MMPs (see ECM remodeling enzymes row). Related job, different genes.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, cross-genus panel) zn-mp (zinc metalloprotease) heat_biomarker_review c acropora millepora; pocillopora acuta heat direction in review: up. table 1 lists three experimental rows (csaszar et al. 2009 and 2010, a. millepora, 9 d and 15 d at +5 c; poquita-du et al. 2019, p. acuta, 4 d at +2 c). section 4.2 prose treats it as a two-experiment, two-genus result; the two csaszar rows may be related experiments. do not cite it as two experiments without noting this discrepancy. score with matrix-remodeling genes; resolve which gene the label means first. low wound overlap: family or pathway. adamts enzymes (xu 2023 wound genes) are zinc metalloproteases, but this generic label does not show they are the same genes. needs annotation. molinari 2025 (review) 10.1111/mec.17753"><td><b>Zn-MP (zinc metalloprotease)</b><span class="grp">Heat review candidate (Molinari 2025, cross-genus panel)</span></td><td>Heat direction in review: up. Table 1 lists three experimental rows (Csaszar et al. 2009 and 2010, A. millepora, 9 d and 15 d at +5 C; Poquita-Du et al. 2019, P. acuta, 4 d at +2 C). Section 4.2 prose treats it as a two-experiment, two-genus result; the two Csaszar rows may be related experiments. Do not cite it as two experiments without noting this discrepancy.</td><td>Score with matrix-remodeling genes; resolve which gene the label means first.</td><td>Wound overlap: family or pathway. ADAMTS enzymes (Xu 2023 wound genes) are zinc metalloproteases, but this generic label does not show they are the same genes. Needs annotation.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, cross-genus panel) slc26 heat_biomarker_review c porites astreoides; stylophora pistillata heat direction in review: down. section 4.2: down in p. astreoides after 42 d at +4 c and in s. pistillata after 7 d at +7 c. no acropora experiment in the review&#x27;s shortlist. possible link to ion transport and calcification; a hypothesis, not a known wound gene. low wound overlap: none established. no checked wound study names slc26. see ion and solute transport row for its calcification and heat context. molinari 2025 (review) 10.1111/mec.17753"><td><b>SLC26</b><span class="grp">Heat review candidate (Molinari 2025, cross-genus panel)</span></td><td>Heat direction in review: down. Section 4.2: down in P. astreoides after 42 d at +4 C and in S. pistillata after 7 d at +7 C. No Acropora experiment in the review&#x27;s shortlist.</td><td>Possible link to ion transport and calcification; a hypothesis, not a known wound gene.</td><td>Wound overlap: none established. No checked wound study names SLC26. See Ion and solute transport row for its calcification and heat context.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, other table 1 genes) ap-1 (activator protein 1) heat_biomarker_review c coral heat experiments in two studies listed in molinari 2025 table 1 heat direction in review: up. table 1 (cell colour, read visually 2026-12-01): up in two studies. read against the c-fos and c-jun rows; table 1 does not say which subunit. low wound overlap: family or pathway. ap-1 is the complex that c-fos and c-jun form (see immediate wound response rows). subunits are not interchangeable, and the review label does not name one. not tested across two genera in the review. molinari 2025 (review) 10.1111/mec.17753"><td><b>AP-1 (activator protein 1)</b><span class="grp">Heat review candidate (Molinari 2025, other Table 1 genes)</span></td><td>Heat direction in review: up. Table 1 (cell colour, read visually 2026-12-01): up in two studies.</td><td>Read against the c-Fos and c-Jun rows; Table 1 does not say which subunit.</td><td>Wound overlap: family or pathway. AP-1 is the complex that c-Fos and c-Jun form (see Immediate wound response rows). Subunits are not interchangeable, and the review label does not name one. Not tested across two genera in the review.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, other table 1 genes) chorion peroxidase heat_biomarker_review c acropora aspera (rosic 2014, via molinari 2025 table 1) heat direction in review: up. table 1 (cell colour, read visually 2026-12-01): up in rosic et al. 2014, a. aspera, after 1 d and 3 d at +6 c. both rows come from one study, so this is one study at two sampling times, not two independent experiments. annotation check only. low wound overlap: none established. peroxidasin, in the oxidative wound row, is a different peroxidase. not tested across two genera in the review. molinari 2025 (review) 10.1111/mec.17753"><td><b>Chorion peroxidase</b><span class="grp">Heat review candidate (Molinari 2025, other Table 1 genes)</span></td><td>Heat direction in review: up. Table 1 (cell colour, read visually 2026-12-01): up in Rosic et al. 2014, A. aspera, after 1 d and 3 d at +6 C. Both rows come from one study, so this is one study at two sampling times, not two independent experiments.</td><td>Annotation check only.</td><td>Wound overlap: none established. Peroxidasin, in the oxidative wound row, is a different peroxidase. Not tested across two genera in the review.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, other table 1 genes) cytochrome c oxidase heat_biomarker_review c acropora aspera (rosic 2014, via molinari 2025 table 1) heat direction in review: up. table 1 (cell colour, read visually 2026-12-01): up in rosic et al. 2014, a. aspera, after 1 d and 3 d at +6 c. both rows come from one study, so this is one study at two sampling times, not two independent experiments. read with the energy metabolism genes. low wound overlap: family or pathway. han 2025 found cytochrome c oxidase genes down in wounded gastrodermis at day 21 (see energy metabolism row). neither source names the subunit. not tested across two genera in the review. molinari 2025 (review) 10.1111/mec.17753"><td><b>Cytochrome c oxidase</b><span class="grp">Heat review candidate (Molinari 2025, other Table 1 genes)</span></td><td>Heat direction in review: up. Table 1 (cell colour, read visually 2026-12-01): up in Rosic et al. 2014, A. aspera, after 1 d and 3 d at +6 C. Both rows come from one study, so this is one study at two sampling times, not two independent experiments.</td><td>Read with the energy metabolism genes.</td><td>Wound overlap: family or pathway. Han 2025 found cytochrome c oxidase genes down in wounded gastrodermis at day 21 (see Energy metabolism row). Neither source names the subunit. Not tested across two genera in the review.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, other table 1 genes) cytochrome b heat_biomarker_review c acropora aspera (rosic 2014, via molinari 2025 table 1) heat direction in review: up. table 1 (cell colour, read visually 2026-12-01): up in rosic et al. 2014, a. aspera, after 1 d and 3 d at +6 c. both rows come from one study, so this is one study at two sampling times, not two independent experiments. read with the energy metabolism genes. low wound overlap: family or pathway (mitochondrial respiration only). no checked wound study names cytochrome b. not tested across two genera in the review. molinari 2025 (review) 10.1111/mec.17753"><td><b>Cytochrome b</b><span class="grp">Heat review candidate (Molinari 2025, other Table 1 genes)</span></td><td>Heat direction in review: up. Table 1 (cell colour, read visually 2026-12-01): up in Rosic et al. 2014, A. aspera, after 1 d and 3 d at +6 C. Both rows come from one study, so this is one study at two sampling times, not two independent experiments.</td><td>Read with the energy metabolism genes.</td><td>Wound overlap: family or pathway (mitochondrial respiration only). No checked wound study names cytochrome b. Not tested across two genera in the review.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, other table 1 genes) hsp40 heat_biomarker_review c acropora aspera (rosic 2014, via molinari 2025 table 1) heat direction in review: up. table 1 (cell colour, read visually 2026-12-01): up in rosic et al. 2014, a. aspera, after 1 d and 3 d at +6 c. both rows come from one study, so this is one study at two sampling times, not two independent experiments. read with the chaperone genes as general stress. low wound overlap: family or pathway. hsp40/dnaj sits in the hsp90/hsp40 chaperone row; the checked wound evidence there (bonesso 2017) is about hsp90, not hsp40. general stress marker. not tested across two genera in the review. molinari 2025 (review) 10.1111/mec.17753"><td><b>HSP40</b><span class="grp">Heat review candidate (Molinari 2025, other Table 1 genes)</span></td><td>Heat direction in review: up. Table 1 (cell colour, read visually 2026-12-01): up in Rosic et al. 2014, A. aspera, after 1 d and 3 d at +6 C. Both rows come from one study, so this is one study at two sampling times, not two independent experiments.</td><td>Read with the chaperone genes as general stress.</td><td>Wound overlap: family or pathway. HSP40/DnaJ sits in the HSP90/HSP40 chaperone row; the checked wound evidence there (Bonesso 2017) is about HSP90, not HSP40. General stress marker. Not tested across two genera in the review.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, other table 1 genes) nadh heat_biomarker_review c acropora aspera (rosic 2014, via molinari 2025 table 1) heat direction in review: up. table 1 (cell colour, read visually 2026-12-01): up in rosic et al. 2014, a. aspera, after 1 d and 3 d at +6 c. both rows come from one study, so this is one study at two sampling times, not two independent experiments. annotation check only until the gene is identified. low wound overlap: family or pathway (mitochondrial respiration only). nadh is a molecule, not a gene name; the review does not say which subunit or enzyme. not tested across two genera in the review. molinari 2025 (review) 10.1111/mec.17753"><td><b>NADH</b><span class="grp">Heat review candidate (Molinari 2025, other Table 1 genes)</span></td><td>Heat direction in review: up. Table 1 (cell colour, read visually 2026-12-01): up in Rosic et al. 2014, A. aspera, after 1 d and 3 d at +6 C. Both rows come from one study, so this is one study at two sampling times, not two independent experiments.</td><td>Annotation check only until the gene is identified.</td><td>Wound overlap: family or pathway (mitochondrial respiration only). NADH is a molecule, not a gene name; the review does not say which subunit or enzyme. Not tested across two genera in the review.</td><td class="src">Molinari 2025 (review)</td></tr>
+<tr data-text="heat review candidate (molinari 2025, other table 1 genes) tyrosil-trna (table 1 spelling) heat_biomarker_review c acropora aspera (rosic 2014, via molinari 2025 table 1) heat direction in review: up. table 1 (cell colour, read visually 2026-12-01): up in rosic et al. 2014, a. aspera, after 1 d and 3 d at +6 c. both rows come from one study, so this is one study at two sampling times, not two independent experiments. annotation check only until the gene is identified. low wound overlap: none established. the label does not name a specific gene; resolve it from the cited primary study before mapping. not tested across two genera in the review. molinari 2025 (review) 10.1111/mec.17753"><td><b>Tyrosil-tRNA (Table 1 spelling)</b><span class="grp">Heat review candidate (Molinari 2025, other Table 1 genes)</span></td><td>Heat direction in review: up. Table 1 (cell colour, read visually 2026-12-01): up in Rosic et al. 2014, A. aspera, after 1 d and 3 d at +6 C. Both rows come from one study, so this is one study at two sampling times, not two independent experiments.</td><td>Annotation check only until the gene is identified.</td><td>Wound overlap: none established. The label does not name a specific gene; resolve it from the cited primary study before mapping. Not tested across two genera in the review.</td><td class="src">Molinari 2025 (review)</td></tr>
 <tr data-text="older heat biomarker shortlist hsp16/cacna1/mnsod/slc26/nf-kb/peroxidasin-like/cam/cytochrome p450 heat_biomarker_review c scleractinian review the 2017 biomarker review highlights promising host and symbiont thermal-stress gebs while emphasizing that no universal biomarker exists. use as supporting sensitivity panel and annotation cross-check. medium review emphasizes variability across setups, colonies, symbionts, diel cycles, thresholds, and histories. louis et al. 2017 10.1016/j.cbpc.2016.08.007"><td><b>hsp16/Cacna1/MnSOD/SLC26/NF-kB/peroxidasin-like/CaM/cytochrome P450</b><span class="grp">Older heat biomarker shortlist</span></td><td>The 2017 biomarker review highlights promising host and symbiont thermal-stress GEBs while emphasizing that no universal biomarker exists.</td><td>Use as supporting sensitivity panel and annotation cross-check.</td><td>Review emphasizes variability across setups, colonies, symbionts, diel cycles, thresholds, and histories.</td><td class="src">Louis et al. 2017</td></tr>
 <tr data-text="lab-only candidate carryover wnt3/tgf-beta/pcna/slc4gamma as named panel items lab_candidate d lab planning notes these names appear in lab planning documents or older candidate panels, but support is incomplete or contradicted for coral regeneration. keep visible so they can be checked, not silently promoted. low xu supports wnt-family involvement but not wnt3 specifically; xu argues against tgf-beta involvement in coral regeneration; pcna needs a verified coral source. lab nsf aim 2 notes; keck signaling notes; xu 2023 for contradiction lab-internal; 10.3389/fevo.2022.979278"><td><b>Wnt3/TGF-beta/PCNA/SLC4gamma as named panel items</b><span class="grp">Lab-only candidate carryover</span></td><td>These names appear in lab planning documents or older candidate panels, but support is incomplete or contradicted for coral regeneration.</td><td>Keep visible so they can be checked, not silently promoted.</td><td>Xu supports Wnt-family involvement but not Wnt3 specifically; Xu argues against TGF-beta involvement in coral regeneration; PCNA needs a verified coral source.</td><td class="src">Lab NSF Aim 2 notes; Keck signaling notes; Xu 2023 for contradiction</td></tr>
       </tbody>
     </table>
+    </div>
   </details>
 </div>
 
@@ -260,6 +436,8 @@
       var v = q.value.trim().toLowerCase();
       rows.forEach(function(r) { r.style.display = !v || r.getAttribute('data-text').indexOf(v) > -1 ? '' : 'none'; });
     });
+    function openFull() { if (location.hash === '#full') document.getElementById('full').open = true; }
+    window.addEventListener('hashchange', openFull); openFull();
   })();
 </script>
 </body>
