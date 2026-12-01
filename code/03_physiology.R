@@ -116,7 +116,7 @@ record_patch_effect <- function(emm, name) {
 }
 
 ## 1b. Fv/Fm and color -------------------------------------------------------
-# Day -1 (Fv/Fm) and Day -4 (color) are baselines taken before treatment:
+# Day -1 (Fv/Fm) and Day -5 (color) are baselines taken before wounding:
 # shown in the figures but left out of the models, so the trend over time
 # covers only the days after clipping. `(1 + day || tank)`: each tank gets its
 # own starting level and trend over time, and `||` keeps the two unlinked.

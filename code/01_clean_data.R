@@ -156,7 +156,18 @@ cc <- read_csv(file.path(DATA_RAW, "color_card", "data.csv"), show_col_types = F
   ) |>
   filter(!is.na(color_num))
 
-# The color sheet records every fragment as unwounded at the Day -4 baseline
+# Day is recomputed from the date (Day 0 = 4 June 2025, wounding). The raw
+# sheet labels the 30 May 2025 baseline "Day -4", but 30 May is 5 days before
+# 4 June; Molly confirmed the 30 May date (2026-11-30). The raw sheet is left
+# as is. The check stops the run if any other date/day pair disagrees.
+cc <- cc |>
+  mutate(day_sheet = day,
+         day = as.integer(date - as_date("2025-06-04")))
+stopifnot(all(cc$day == cc$day_sheet |
+                (cc$date == as_date("2025-05-30") & cc$day_sheet == -4)))
+cc <- cc |> select(-day_sheet)
+
+# The color sheet records every fragment as unwounded at the Day -5 baseline
 # (before clipping). Use each fragment's assigned wound group from the metadata
 # so the baseline is grouped like every other day (as in the Fv/Fm data).
 # stopifnot() stops the run if a check fails: here, every color-sheet

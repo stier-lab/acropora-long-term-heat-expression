@@ -1,16 +1,60 @@
 # Tentative RNA-seq expression-phenotype integration plan
 
-Updated: 2026-11-12 (Section 3 anchors, H3 and the covariate list revised to the November 11 models and the October 12 final host clusters, before any expression counts were delivered; see the decision log)
+Updated: 2026-12-01 (added Section 0, the current per-day proposal, which supersedes the Section 5 default model; earlier sections kept as the historical plan). Previous update 2026-11-12: Section 3 anchors, H3 and the covariate list revised to the November 11 models and the October 12 final host clusters, before any expression counts reached this repo; see the decision log.
 
-This is a planning document for the LTH heat x wound RNA-seq analysis. It is
-written before the expression counts arrive so the analysis does not drift toward
-the phenotype story only after we see the transcriptome. The core rule is:
+This is a planning document for the LTH heat x wound RNA-seq analysis. It was
+first written before any expression results reached this repo so the analysis does not drift toward
+the phenotype story only after we see the transcriptome. That is no longer
+strictly true: preliminary expression results were shown to the team on
+2026-11-17. The Section 3 anchors were set on 2026-11-12, before that showing.
+No count matrix or gene lists have been delivered to this repo, and no model
+has been fitted to expression data in this repo; expression modelling has been
+done outside it. The core rule is:
 
 **Run the expression analysis genome-wide first; use physiology and regeneration
 results to define contrasts and interpret modules, not to pre-select winners.**
 
 The plan should be revised after the raw-data provenance audit and sequencing QC,
 but any revision should record what changed and why.
+
+## 0. Current proposal (2026-12-01)
+
+This section supersedes the Section 5 default (one full temperature x wound x day
+model) as the preferred approach. Sections 1-9 are kept as the historical plan;
+where they conflict with this section, this section applies. Source: team email
+thread read through 2026-11-30. No final decision has been recorded there, and no
+model has been fitted in this repo.
+
+Proposed analysis (Shreya, 2026-11-23):
+
+```text
+expression ~ wound * temperature + host_cluster    # fitted separately at Day 1, Day 3 and Day 10
+```
+
+- PCA within host clusters, a revised co-expression network, gene annotation, and
+  methods text are in preparation.
+- Molly supports per-day wound x heat tests at Days 1 and 10, plus Day 3
+  (2026-11-21), and asks whether heat alters calcification or the regeneration
+  program itself. Treat that as an open interpretive question.
+
+Limits that still apply:
+
+- **Tank replication is unresolved.** Temperature was applied to whole tanks (4 per
+  temperature). Adding host cluster does not account for that. How tank enters the
+  per-day models, and which terms the design can estimate at each day, must be
+  settled and written down before any test is called confirmatory.
+- **Phenotype links.** The only phenotype measured on the same fragment as a
+  library is symbiont density from that fragment's biopsy. Day 15 responses
+  (growth, color, regeneration stages) are group-level and cannot be matched to
+  individual libraries.
+- **Candidate genes are hypotheses.** `candidate_genes_reference.csv` lists genes
+  earlier studies predict; it holds no findings from these data. Pathway
+  suggestions from an unpublished ICRS poster are unverified and are not added to
+  the table as evidence.
+- **Results shown vs results delivered.** Preliminary expression results were
+  shown on 2026-11-17; no count matrix or gene lists were delivered with them.
+  Any later change to the anchors or contrasts must say whether it was made after
+  that showing.
 
 ## 1. Current design
 
@@ -200,6 +244,10 @@ Falsifiers:
 
 ## 5. Primary confirmatory contrasts
 
+> **Superseded as the default (2026-12-01).** The per-day models in Section 0 are
+> now the preferred approach. This section is kept as the original plan; its
+> warning about the tank-level treatment still applies.
+
 These are the contrasts to specify before looking at differential expression.
 The exact software can be chosen by the analyst, but the design must account for
 plate/batch and the tank-level temperature treatment.
@@ -336,3 +384,7 @@ Fill this in as choices are made.
 | 2026-09-02 | Add Rachael Bay's preliminary SNP cluster file as an exploratory covariate layer | The file joins cleanly to all 144 RNA-seq libraries, but Rachael marked it preliminary and flagged low-coverage singleton concerns | Adrian/Codex draft |
 | 2026-09-04 | Add Trinity/Ross Hauru colony table as preliminary candidate-match context only | The coordinate screen makes `Apul-115` the first candidate for source patch C, but exact identity requires SNP comparison to Trinity/Ross whole-genome data | Adrian/Codex draft |
 | 2026-11-12 | Revise anchors to the November 11 models and final host clusters; drop the source-resilience score covariate | Composite resilience scores were retired from the team summary and pipeline; the Day 10 anchor now uses the observed stage counts; counts not yet delivered, so the anchors are still pre-data | Adrian/Claude |
+| 2026-11-17 | Preliminary expression results shown to the team | Anchors (2026-11-12) predate this; no count matrix or gene lists delivered to the repo | Team |
+| 2026-11-21 | Molly supports per-day wound x heat tests at Days 1 and 10, plus Day 3 | Raises calcification vs regeneration programming as an open question | Molly |
+| 2026-11-23 | Per-day model `expression ~ wound * temperature + host_cluster` at Days 1, 3 and 10, with within-cluster PCA and a revised network | Proposed analysis; no final decision recorded through 2026-11-30 | Shreya |
+| 2026-12-01 | Section 0 added; full three-way model (Section 5) marked superseded as default | Records the current proposal; tank replication and estimability remain unresolved; no models fitted in this repo | Adrian/Codex/Claude |

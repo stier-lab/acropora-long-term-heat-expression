@@ -179,7 +179,7 @@ grab <- function(model, label, term) {
 }
 
 ## 3a. Fv/Fm and color: temperature x day ------------------------------------
-# Day -1 / Day -4 baselines are dropped (day >= 0), as in 03_physiology.R.
+# Day -1 / Day -5 baselines are dropped (day >= 0), as in 03_physiology.R.
 # In the formulas, `(1 + day || tank)` lets each tank have its own starting
 # level and its own change over days (`||` = the two are estimated
 # separately); `(1 | id)` accounts for measuring the same fragment many

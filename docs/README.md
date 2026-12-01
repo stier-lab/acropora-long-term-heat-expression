@@ -1,6 +1,6 @@
 # Documents: heat and wound repair in *Acropora* cf. *pulchra*
 
-*Last updated: 2026-11-15*
+*Last updated: 2026-12-01*
 
 This folder is also the project website (`index.html` is its front page): <https://stier-lab.github.io/acropora-long-term-heat-expression/>
 
@@ -12,8 +12,9 @@ This folder is also the project website (`index.html` is its front page): <https
 | [How to change something](HOW_TO_CHANGE.md) | Walkthrough for rerunning and editing the analysis |
 | [Which outputs are current](OUTPUTS_STATUS.md) | Current vs historical files, and dated reporting decisions |
 | [Data notes](DATA_NOTES.md) | Data caveats and notes from Molly and collaborators |
+| [Photo archive staging](PHOTO_ARCHIVE_STAGING.md) | Draft rules for which photos go into an archive copy and how copies are named; nothing copied or published |
 | [Model diagnostics](diagnostics/MODEL_DIAGNOSTICS_2026-11-11.md) | Model structure decisions and residual checks (2026-11-11 audit) |
-| [RNA-seq plan](rnaseq/README.md) | Plan for the expression analysis, written before the counts arrive |
+| [RNA-seq plan](rnaseq/README.md) | Plan and status for the expression analysis; counts not yet delivered |
 | `provenance/drive_methods/` | Exports of Molly's Drive method documents and field notes |
 
 Code and data: [github.com/stier-lab/acropora-long-term-heat-expression](https://github.com/stier-lab/acropora-long-term-heat-expression).
