@@ -1,0 +1,14 @@
+"predictor","formed_mean","not_formed_mean","AUC","MW_p","kendall_tau_vs_delay","within_patch_diff_SD"
+"Before wounding: Fv/Fm Day -1",0.671,0.653,0.81,0.109,-0.4,0.23
+"Before wounding: color Day -5",4,4,NA,NA,NA,NA
+"Fv/Fm Day 0",0.687,0.678,0.7,0.307,-0.25,0.2
+"Early decline: Fv/Fm drop Day 0-9",0.045,0.076,0.75,0.214,0.27,-0.1
+"Early decline: color drop Day 0-9",0.375,1.125,0.86,0.051,0.47,-0.1
+"Fv/Fm Day 9",0.643,0.602,0.81,0.109,-0.35,0.17
+"Color Day 9",3.625,2.875,0.86,0.051,-0.47,0.1
+"Fv/Fm Day 14",0.658,0.544,0.88,0.048,-0.44,0.38
+"Color Day 14",3.625,2.438,0.89,0.038,-0.49,0.28
+"Symbiont density Day 15 (log)",5.577,4.906,0.94,0.016,-0.52,0.5
+"Growth Day 0-15 (%)",9.868,10.065,0.5,1,0.06,-0.67
+"Flatworms ever seen",0.25,0.25,0.5,1,0.03,-0.28
+"Source patch (A<D<C)",1.75,0.625,0.88,0.039,-0.51,0

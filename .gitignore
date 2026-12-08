@@ -48,3 +48,11 @@ output/diagnostics/
 
 # Reference PDFs live on Google Drive (copyright; public repo). See literature/README.md.
 literature/pdfs/
+
+# Han et al. 2025 Figshare files: no license stated, ~91 MB. Re-create with data/external/han2025/download_han2025.sh
+data/external/han2025/figshare/*
+!data/external/han2025/figshare/figshare_article_25107968.json
+data/external/han2025/raw/
+
+# Scratch photos and contact sheets for the microscope mosaic (source images are on the NAS)
+figures/microscope_mosaic/work/

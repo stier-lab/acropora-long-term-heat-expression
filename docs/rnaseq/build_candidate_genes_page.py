@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CSV = ROOT / "docs" / "rnaseq" / "candidate_genes_reference.csv"
 OUT = ROOT / "docs" / "team_summary" / "LTH_candidate_genes.html"
-UPDATED = "1 December 2026"
+UPDATED = "8 December 2026"
 
 e = html.escape
 
@@ -76,13 +76,13 @@ OVERLAP_LABEL = {"exact named marker": "same named marker",
                  "family or pathway": "family or process",
                  "none established": "no established overlap"}
 EXPECTED_ENTRIES, EXPECTED_REVIEW = 59, 14
-EXPECTED_OVERLAP = {"exact named marker": 1, "family or pathway": 10, "none established": 3}
+EXPECTED_OVERLAP = {"exact named marker": 5, "family or pathway": 6, "none established": 3}
 
 # Where the heat review meets the wound list, in plain words. The per-gene detail is in the CSV.
 REVIEW_OVERLAP = [
-    "<b>Same named marker (1).</b> NF-κB. Heat raised it in four experiments in the review, and injury raised it at day 4 in <i>A. aspera</i> (van de Water 2015a). A shared name does not establish that the genes in different species are equivalent.",
-    "<b>Family or process (10).</b> AP-1 is the complex that c-Fos and c-Jun form, but the review does not say which subunit. The review's C-type lectin went down with heat; after injury, CTL-2 went up and millectin went down. FGFR1a is not established as the FGFRb that Xu saw at wounds. MMP and zinc metalloprotease do similar work to Xu's ADAMTS genes but are not shown to be the same genes. CuZn-SOD, HSP40 and the mitochondrial labels (cytochrome c oxidase, cytochrome b, NADH) overlap with wound responses only as general stress or energy processes.",
-    "<b>No established overlap (3).</b> SLC26, chorion peroxidase and tyrosil-tRNA. SLC26 could bear on calcification, but that is a hypothesis.",
+    "<b>Same named marker (5).</b> NF-κB, CuZn-SOD, FGFR1a, HSP40 and AP-1. NF-κB has the only direct heat-by-injury result: 24 h after injury it fell, significantly only in heated <i>A. aspera</i> (van de Water 2015b), the opposite sign to heat alone; injury raised it at day 4 (van de Water 2015a) and wounded cells had less at day 21 (Han 2025). CuZn-SOD rose in wounded epidermis at day 21 (Han), the same direction as heat. FGFR1-A rose in <i>Porites lobata</i> micro-fragments at first calcification (Lock 2022). HSP40 (DNAJB1) rose 24 h after micro-fragmentation (Lock) but was lower in wounded cells at day 21 (Han). Han names an AP-1-like gene, lower at day 21, without a subunit. A shared name does not establish that the genes in different species are equivalent.",
+    "<b>Family or process (6).</b> C-type lectin: the review's lectin went down with heat; after injury CTL-2 went up and millectin went down, and millectin rose with heat but not injury in the factorial study. MMP-24 and MMP-25 and an astacin zinc metalloprotease were lower in wounded cells at day 21 (Han), opposite to heat; Xu's early ADAMTS genes rose. Cytochrome c oxidase, cytochrome b-c1 and NADH dehydrogenase subunits rose 24 h after micro-fragmentation (Lock), as with heat, but several were lower at day 21 (Han).",
+    "<b>No established overlap (3).</b> SLC26, chorion peroxidase and tyrosil-tRNA. Han's strongest marker of symbiont-hosting cells is a sulfate transporter-like gene; if it is an SLC26, a heat decrease could reflect symbiont loss. SLC26 could also bear on calcification, but both links are hypotheses.",
 ]
 
 # Prioritized shortlist from combined_candidate_gene_guide.md:
@@ -90,8 +90,8 @@ REVIEW_OVERLAP = [
 SHORTLIST = [
     ("NF-κB",
      "Up in the heat review's consistent-response panel.",
-     "Up after injury in the checked reef time course.",
-     "Same named marker in the review and wound list. Do heat and injury act in the same direction, and does their combination change the wound effect?"),
+     "Up at day 4 after injury in the reef time course; at 24 h, down only under heat; lower in wounded cells at day 21.",
+     "The only shortlist gene with a direct heat-by-injury result. Does the wound effect at D1 differ between 31 and 28 °C, and in which direction at D10?"),
     ("c-Fos, c-Jun; AP-1",
      "AP-1 appears in the heat review; it does not identify a subunit.",
      "c-Fos responds after injury; c-Jun has prior heat-by-injury evidence.",
@@ -107,15 +107,15 @@ SHORTLIST = [
     ("CuZn-SOD; catalase, peroxidasin, Cyba, AOS-LOX",
      "CuZn-SOD increases in review studies with sustained +3 °C exposures.",
      "Several oxidative-response genes respond to wounding; catalase has prior interaction evidence.",
-     "Process overlap; SOD and catalase are not interchangeable. Bonesso's text is inconsistent about the direction of catalase's interaction, so do not impose a directional prediction."),
+     "CuZn-SOD is now a same named marker: higher in wounded epidermis at day 21 (Han), as with heat. SOD and catalase are not interchangeable. Bonesso's text is inconsistent about the direction of catalase's interaction, so do not impose a directional prediction."),
     ("ADAMTS, MMP, zinc metalloproteases",
      "MMP and Zn-MP increase in the review panel.",
      "Xu supports ADAMTS during early wound repair.",
-     "These enzymes remodel the material around cells. Resolve gene families before testing overlap; the broad Zn-MP label may duplicate a more specific annotation."),
+     "These enzymes remodel the material around cells. MMP-24/25 fell in wounded cells at day 21 (Han), opposite to heat, and also mark mature calicoblasts. Resolve gene families before testing overlap; the broad Zn-MP label may duplicate a more specific annotation."),
     ("FGF ligands, FGFRb, Sprouty; FGFR1/1a",
      "The review's FGFR response comes from brief, extreme heat.",
      "FGF signaling is prominent early after injury, with receptor-specific responses.",
-     "Family overlap only. FGFR1a is not established as Xu's FGFRb. Our first RNA sample may miss the earliest response."),
+     "FGFR1-A rose at first calcification in <i>Porites lobata</i> micro-fragments (Lock 2022), the same name as the review's FGFR1a; it is not established as Xu's FGFRb. Our first RNA sample may miss the earliest response."),
     ("Wnt ligands, Wntless, beta-catenin, APC",
      "No overlap established with the 14-entry heat shortlist.",
      "Early wound-patterning candidates in Xu.",
@@ -126,7 +126,7 @@ SHORTLIST = [
      "Main candidates for linking later regeneration to expression. Compare the wound effect at each temperature, especially at Day 10. Do not predict that every skeletal gene increases."),
     ("SLC26; SLC4 candidates",
      "SLC26 decreases in the review panel.",
-     "No checked wound evidence for SLC26; SLC4 naming also needs checking.",
+     "No checked wound evidence for SLC26; Han's top marker of symbiont-hosting cells is a sulfate transporter-like gene of unchecked family. SLC4 naming also needs checking.",
      "An exploratory transport and calcification link. SLC26 and SLC4 are different families, not two names for one candidate."),
     ("HSP70, HSP90, HSP40/DnaJ; protein-turnover and mitochondrial genes",
      "Broad stress candidates; HSP40 is in the review.",

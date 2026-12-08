@@ -59,3 +59,7 @@ Mo'orea animal because it appears distinct from the Australian type specimen of
 *A. pulchra*. Historical repo filenames and code labels still use `apulchra` or
 *A. pulchra* for compatibility; manuscript-facing wording should carry this
 caveat until the author team decides final nomenclature.
+
+## `han2025/`
+
+Han et al. 2025 (*Communications Biology* 8: 652) single-cell atlas of *Acropora muricata* regeneration: supplementary marker and DEG tables, scRNA-seq count matrices and gene models (Figshare, gitignored), and the SRA run table for their raw reads. Downloaded 2026-12-08 for mapping LTH bulk RNA-seq onto coral cell types. See [`han2025/README.md`](han2025/README.md).

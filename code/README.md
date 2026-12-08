@@ -85,3 +85,7 @@ The 26 scripts the paper used were merged into 01–08. Two tags mark the earlie
 | `checks/18_data_validation`, `analysis/14_stage_timing_models` (PH tests), `checks/diagnostics/A` (residual checks, rewritten shorter) | `08_checks.R` |
 | `analysis/12_models` and `04_regeneration_scores` (daily yes/no models), `20_master_results_table`, everything in `exploratory/`, other `checks/`, `rnaseq/21`, `32`, plate figure, `archive/` | Deleted (tags `pre-prune-2026-11-13` and `pre-cleanup-2026-11-14`) |
 | `run_paper.R`, `tools/check_output_changes.py` | `run_all.R` now takes under a minute; the checker moved to `tools/` at the repo root |
+
+## Exploratory (not in `run_all.R`)
+
+- `09_condition_predictors.R` (added 2026-12-08): among the 12 heated wounded fragments, ranks Fv/Fm, colour, symbiont density, growth, flatworms and source patch by how well they separate fragments that formed radial corallites by Day 15 (AUC, Mann-Whitney, Kendall's tau with delay, within-patch difference), and tests condition against delay within each temperature. Writes `output/tables/09_heated_predictors.csv` and `09_condition_delay_kendall.csv`. Run after `04_regeneration.R`. Results are exploratory: source patch and condition are confounded. The figure `figures/exploratory/lth_condition_vs_delay.png` was drawn from the same data in a Claude Science session (Python), not by this script.
