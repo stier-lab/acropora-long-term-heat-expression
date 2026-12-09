@@ -1,0 +1,25 @@
+predictor (within-temperature SD units),outcome,temperature,pearson_r,p,n
+"Fv/Fm, Day 14",Day radial corallites appeared,28C,0.52,0.082,12
+"Fv/Fm, Day 14",Day radial corallites appeared,31C,-0.6,0.04,12
+"Fv/Fm, Day 14",Day tip extension began,28C,0.63,0.027,12
+"Fv/Fm, Day 14",Day tip extension began,31C,0.12,0.707,12
+"Fv/Fm, Day 14","Growth, Day 0–15 (%)",28C,-0.2,0.353,24
+"Fv/Fm, Day 14","Growth, Day 0–15 (%)",31C,0.28,0.184,24
+"Colour score, Day 14",Day radial corallites appeared,28C,,,12
+"Colour score, Day 14",Day radial corallites appeared,31C,-0.51,0.09,12
+"Colour score, Day 14",Day tip extension began,28C,,,12
+"Colour score, Day 14",Day tip extension began,31C,0.24,0.458,12
+"Colour score, Day 14","Growth, Day 0–15 (%)",28C,0.23,0.275,24
+"Colour score, Day 14","Growth, Day 0–15 (%)",31C,0.25,0.24,24
+"Symbionts, Day 15",Day radial corallites appeared,28C,0.34,0.277,12
+"Symbionts, Day 15",Day radial corallites appeared,31C,-0.52,0.081,12
+"Symbionts, Day 15",Day tip extension began,28C,0.21,0.514,12
+"Symbionts, Day 15",Day tip extension began,31C,-0.09,0.791,12
+"Symbionts, Day 15","Growth, Day 0–15 (%)",28C,-0.17,0.44,24
+"Symbionts, Day 15","Growth, Day 0–15 (%)",31C,0.41,0.048,24
+Condition score (PC1 within temperature),Day radial corallites appeared,28C,0.59,0.044,12
+Condition score (PC1 within temperature),Day radial corallites appeared,31C,-0.56,0.06,12
+Condition score (PC1 within temperature),Day tip extension began,28C,0.66,0.021,12
+Condition score (PC1 within temperature),Day tip extension began,31C,0.09,0.775,12
+Condition score (PC1 within temperature),"Growth, Day 0–15 (%)",28C,-0.01,0.95,24
+Condition score (PC1 within temperature),"Growth, Day 0–15 (%)",31C,0.33,0.119,24

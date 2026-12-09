@@ -1,0 +1,21 @@
+measure,outcome,value (+ = healthier is sooner / grows more),p,statistic,n
+"Fv/Fm, Day 14",Pigment returns,0.28,0.258,Kendall tau (sign flipped),12
+"Fv/Fm, Day 14",New tip forms,-0.06,0.812,Kendall tau (sign flipped),12
+"Fv/Fm, Day 14",Tip extends,-0.19,0.439,Kendall tau (sign flipped),12
+"Fv/Fm, Day 14",Radial corallites,0.44,0.08,Kendall tau (sign flipped),12
+"Fv/Fm, Day 14",Growth (all 24),0.29,0.167,Spearman rho,24
+"Colour, Day 14",Pigment returns,0.31,0.218,Kendall tau (sign flipped),12
+"Colour, Day 14",New tip forms,-0.19,0.468,Kendall tau (sign flipped),12
+"Colour, Day 14",Tip extends,-0.24,0.344,Kendall tau (sign flipped),12
+"Colour, Day 14",Radial corallites,0.49,0.062,Kendall tau (sign flipped),12
+"Colour, Day 14",Growth (all 24),0.21,0.331,Spearman rho,24
+"Symbionts, Day 15",Pigment returns,0.35,0.152,Kendall tau (sign flipped),12
+"Symbionts, Day 15",New tip forms,-0.18,0.476,Kendall tau (sign flipped),12
+"Symbionts, Day 15",Tip extends,-0.04,0.877,Kendall tau (sign flipped),12
+"Symbionts, Day 15",Radial corallites,0.52,0.037,Kendall tau (sign flipped),12
+"Symbionts, Day 15",Growth (all 24),0.4,0.054,Spearman rho,24
+Condition score,Pigment returns,0.28,0.258,Kendall tau (sign flipped),12
+Condition score,New tip forms,-0.14,0.58,Kendall tau (sign flipped),12
+Condition score,Tip extends,-0.19,0.439,Kendall tau (sign flipped),12
+Condition score,Radial corallites,0.52,0.037,Kendall tau (sign flipped),12
+Condition score,Growth (all 24),0.3,0.157,Spearman rho,24

@@ -1,0 +1,13 @@
+predictor,outcome,slope,pearson_r,p,n
+"Fv/Fm, Day 14",Day radial corallites appeared,-10.037,-0.6,0.04,12
+"Fv/Fm, Day 14",Day tip extension began,5.385,0.12,0.707,12
+"Fv/Fm, Day 14","Growth, Day 0–15 (%)",9.499,0.28,0.184,24
+"Colour score, Day 14",Day radial corallites appeared,-0.769,-0.51,0.09,12
+"Colour score, Day 14",Day tip extension began,0.942,0.24,0.458,12
+"Colour score, Day 14","Growth, Day 0–15 (%)",0.743,0.25,0.24,24
+"Symbionts, Day 15 (log10 cells/cm²)",Day radial corallites appeared,-1.321,-0.52,0.081,12
+"Symbionts, Day 15 (log10 cells/cm²)",Day tip extension began,-0.573,-0.09,0.791,12
+"Symbionts, Day 15 (log10 cells/cm²)","Growth, Day 0–15 (%)",2.097,0.41,0.048,24
+Condition score (PC1 of all three),Day radial corallites appeared,-0.45,-0.56,0.06,12
+Condition score (PC1 of all three),Day tip extension began,0.197,0.09,0.775,12
+Condition score (PC1 of all three),"Growth, Day 0–15 (%)",0.542,0.33,0.119,24
